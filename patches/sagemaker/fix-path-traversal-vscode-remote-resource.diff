@@ -11,7 +11,7 @@ Index: code-editor-src/src/vs/server/node/remoteExtensionHostAgentServer.ts
  import * as perf from '../../base/common/performance.js';
  import * as platform from '../../base/common/platform.js';
  import { createRegExp, escapeRegExpCharacters } from '../../base/common/strings.js';
-@@ -191,6 +191,17 @@ class RemoteExtensionHostAgentServer ext
+@@ -192,6 +192,32 @@ class RemoteExtensionHostAgentServer ext
  				return serveError(req, res, 400, `Bad request.`);
  			}
  
@@ -25,6 +25,21 @@ Index: code-editor-src/src/vs/server/node/remoteExtensionHostAgentServer.ts
 +			if (!allowedRoots.some(root => isEqualOrParent(resolvedPath, root, !platform.isLinux))) {
 +				return serveError(req, res, 403, `Forbidden.`);
 +			}
++
++			// The check above is lexical only. Resolve symlinks on both the requested file and the
++			// allowed roots, so that a symlink inside an allowed root cannot point outside of it.
++			// The resolved path is the one that gets served, so the checked file is the served file.
++			let realFilePath: string;
++			try {
++				realFilePath = await fs.promises.realpath(filePath);
++			} catch (err) {
++				return serveError(req, res, 404, `Not found.`);
++			}
++			const realAllowedRoots = await Promise.all(allowedRoots.map(root => fs.promises.realpath(root).catch(() => undefined)));
++			if (!realAllowedRoots.some(root => root !== undefined && isEqualOrParent(realFilePath, root, !platform.isLinux))) {
++				return serveError(req, res, 403, `Forbidden.`);
++			}
++			filePath = realFilePath;
 +
  			const responseHeaders: Record<string, string> = Object.create(null);
  			if (this._environmentService.isBuilt) {

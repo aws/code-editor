@@ -26,8 +26,9 @@ Each patch file in `patches/series` has a corresponding test file:
 - `custom-extensions-marketplace.test.ts` - Validates custom-extensions-marketplace.diff patch
 - `signature-verification.test.ts` - Validates signature-verification.diff patch
 - `display-language.test.ts` - Validates display-language.patch
+- `fix-path-traversal-vscode-remote-resource.test.ts` - Validates fix-path-traversal-vscode-remote-resource.diff patch
 
-**Total: 20 test files covering all patches in the series**
+**Total: 21 test files covering all patches in the series**
 
 ## Running Tests
 
