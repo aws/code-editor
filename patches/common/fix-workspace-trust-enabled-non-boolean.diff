@@ -1,0 +1,50 @@
+Backport: keep Workspace Trust enabled when security.workspace.trust.enabled is
+missing or not a boolean (e.g. a workspace overriding the grouping key with a
+plain value).
+Remove when Code-OSS is updated to >= 1.145.3.
+
+@backported: https://github.com/microsoft/vscode/commit/99c4193564f32d93b80ad3b47c0be99b9135e1f6
+@finding-id: CVE-2026-121663 GHSA-x5cm-xmvw-73rv
+Index: code-editor-src/src/vs/workbench/services/workspaces/common/workspaceTrust.ts
+===================================================================
+--- code-editor-src.orig/src/vs/workbench/services/workspaces/common/workspaceTrust.ts
++++ code-editor-src/src/vs/workbench/services/workspaces/common/workspaceTrust.ts
+@@ -81,7 +81,8 @@ export class WorkspaceTrustEnablementSer
+ 			return false;
+ 		}
+ 
+-		return !!this.configurationService.getValue(WORKSPACE_TRUST_ENABLED);
++		const enabled = this.configurationService.getValue(WORKSPACE_TRUST_ENABLED);
++		return typeof enabled === 'boolean' ? enabled : true;
+ 	}
+ }
+ 
+Index: code-editor-src/src/vs/workbench/services/workspaces/test/common/workspaceTrust.test.ts
+===================================================================
+--- code-editor-src.orig/src/vs/workbench/services/workspaces/test/common/workspaceTrust.test.ts
++++ code-editor-src/src/vs/workbench/services/workspaces/test/common/workspaceTrust.test.ts
+@@ -63,6 +63,24 @@ suite('Workspace Trust', () => {
+ 			assert.strictEqual(testObject.isWorkspaceTrustEnabled(), false);
+ 		});
+ 
++		test('workspace trust stays enabled when the setting value is missing or not a boolean', async () => {
++			const settings = [
++				{ workspace: { trust: undefined } },
++				{ workspace: { trust: 'x' } },
++				{ workspace: 'x' },
++				{ workspace: { trust: { enabled: 'x' } } },
++				{ workspace: { trust: { enabled: 0 } } },
++				{ workspace: { trust: { enabled: null } } },
++				{ workspace: { trust: { enabled: { x: 1 } } } }
++			];
++			for (const value of settings) {
++				await configurationService.setUserConfiguration('security', value);
++				const testObject = store.add(instantiationService.createInstance(WorkspaceTrustEnablementService));
++
++				assert.strictEqual(testObject.isWorkspaceTrustEnabled(), true, JSON.stringify(value));
++			}
++		});
++
+ 		test('workspace trust disabled (--disable-workspace-trust)', () => {
+ 			instantiationService.stub(IWorkbenchEnvironmentService, { ...environmentService, disableWorkspaceTrust: true });
+ 			const testObject = store.add(instantiationService.createInstance(WorkspaceTrustEnablementService));
