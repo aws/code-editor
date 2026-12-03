@@ -919,6 +919,15 @@ Index: code-editor-src/src/vs/workbench/services/configuration/test/browser/conf
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/services/configuration/test/browser/configurationService.test.ts
 +++ code-editor-src/src/vs/workbench/services/configuration/test/browser/configurationService.test.ts
+@@ -8,7 +8,7 @@ import * as sinon from 'sinon';
+ import { URI } from '../../../../../base/common/uri.js';
+ import { Registry } from '../../../../../platform/registry/common/platform.js';
+ import { IEnvironmentService } from '../../../../../platform/environment/common/environment.js';
+-import { IConfigurationRegistry, Extensions as ConfigurationExtensions, ConfigurationScope, keyFromOverrideIdentifiers } from '../../../../../platform/configuration/common/configurationRegistry.js';
++import { IConfigurationNode, IConfigurationRegistry, Extensions as ConfigurationExtensions, ConfigurationScope, keyFromOverrideIdentifiers } from '../../../../../platform/configuration/common/configurationRegistry.js';
+ import { WorkspaceService } from '../../browser/configurationService.js';
+ import { ConfigurationEditingErrorCode } from '../../common/configurationEditing.js';
+ import { IFileService } from '../../../../../platform/files/common/files.js';
 @@ -928,6 +928,59 @@ suite('WorkspaceConfigurationService - F
  		assert.strictEqual(testObject.getValue('configurationService.folder.newMachineOverridableSetting'), 'workspaceValue');
  	}));
