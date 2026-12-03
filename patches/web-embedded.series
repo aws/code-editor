@@ -72,4 +72,5 @@ common/finding-override-undici.diff
 common/finding-override-form-data.diff
 common/fix-copilot-debug-override-user-scope.diff
 common/fix-config-nested-restricted-settings.diff
+common/fix-workspace-trust-enabled-non-boolean.diff
 common/update-nodejs.diff
