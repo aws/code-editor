@@ -152,5 +152,53 @@
         "affected_versions": "< 1.136.2",
         "patch_path": "common/fix-config-nested-restricted-settings.diff",
         "link": "https://github.com/microsoft/vscode/commit/0684cb5905a3f23156f45a28135326e09310ff4d"
+    },
+    {
+        "finding_id": "CVE-2026-121661",
+        "affected_versions": "< 1.145.3",
+        "patch_path": "common/fix-config-nested-restricted-settings.diff",
+        "link": "https://github.com/microsoft/vscode/commit/7a1a8e46fff5f4b06dc830d61ed2988513035d48"
+    },
+    {
+        "finding_id": "GHSA-g69c-c2mc-6h4j",
+        "affected_versions": "< 1.145.3",
+        "patch_path": "common/fix-config-nested-restricted-settings.diff",
+        "link": "https://github.com/microsoft/vscode/commit/7a1a8e46fff5f4b06dc830d61ed2988513035d48"
+    },
+    {
+        "finding_id": "CVE-2026-121665",
+        "affected_versions": "< 1.145.3",
+        "patch_path": "common/fix-config-nested-restricted-settings.diff",
+        "link": "https://github.com/microsoft/vscode/commit/7a1a8e46fff5f4b06dc830d61ed2988513035d48"
+    },
+    {
+        "finding_id": "GHSA-c367-h9jc-pjr7",
+        "affected_versions": "< 1.145.3",
+        "patch_path": "common/fix-config-nested-restricted-settings.diff",
+        "link": "https://github.com/microsoft/vscode/commit/7a1a8e46fff5f4b06dc830d61ed2988513035d48"
+    },
+    {
+        "finding_id": "CVE-2026-121662",
+        "affected_versions": "< 1.145.3",
+        "patch_path": "common/fix-config-nested-restricted-settings.diff",
+        "link": "https://github.com/microsoft/vscode/commit/0f9fbffbe15469faaee522ed37024b2e17b3158a"
+    },
+    {
+        "finding_id": "GHSA-fp22-hgv9-mq6q",
+        "affected_versions": "< 1.145.3",
+        "patch_path": "common/fix-config-nested-restricted-settings.diff",
+        "link": "https://github.com/microsoft/vscode/commit/0f9fbffbe15469faaee522ed37024b2e17b3158a"
+    },
+    {
+        "finding_id": "CVE-2026-121663",
+        "affected_versions": "< 1.145.3",
+        "patch_path": "common/fix-workspace-trust-enabled-non-boolean.diff",
+        "link": "https://github.com/microsoft/vscode/commit/99c4193564f32d93b80ad3b47c0be99b9135e1f6"
+    },
+    {
+        "finding_id": "GHSA-x5cm-xmvw-73rv",
+        "affected_versions": "< 1.145.3",
+        "patch_path": "common/fix-workspace-trust-enabled-non-boolean.diff",
+        "link": "https://github.com/microsoft/vscode/commit/99c4193564f32d93b80ad3b47c0be99b9135e1f6"
     }
 ]
