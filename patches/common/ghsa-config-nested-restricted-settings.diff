@@ -1,16 +1,72 @@
-From: Sandeep Somavarapu <sasomava@microsoft.com>
-Subject: Filter restricted settings in nested configuration objects
-Origin: upstream, https://github.com/microsoft/vscode/commit/0684cb5905a3f23156f45a28135326e09310ff4d
-Bug: GHSA-q2f8-hh8x-wpc2
+Backport Restricted Mode (Workspace Trust) hardening for configuration parsing.
 
-ConfigurationModelParser only checked top-level keys against the
-configuration registry. Walk nested objects and check each setting by its
-effective dotted path. Remove when Code-OSS is updated to >= 1.136.2.
+- Filter restricted settings in nested configuration objects, checking each
+  setting by its effective dotted path.
+- Unregistered leaf keys take the restricted, scope and exclusion rules of
+  their longest registered ancestor (e.g. a flat dotted key below a restricted
+  object setting such as terminal.integrated.env.linux), and untrusted
+  workspaces skip unregistered settings.
+- Ignore `__proto__` keys and segments when parsing, filtering, merging and
+  expanding dotted keys, so workspace configuration cannot modify
+  Object.prototype.
+
+Remove when Code-OSS is updated to >= 1.145.3.
+
+@backported: https://github.com/microsoft/vscode/commit/0684cb5905a3f23156f45a28135326e09310ff4d
+@backported: https://github.com/microsoft/vscode/commit/33c90c65c7d39ba204f76023bf953a16af71dff4
+@backported: https://github.com/microsoft/vscode/commit/0f9fbffbe15469faaee522ed37024b2e17b3158a
+@backported: https://github.com/microsoft/vscode/commit/7a1a8e46fff5f4b06dc830d61ed2988513035d48
+@backported: https://github.com/microsoft/vscode/commit/e64c53effb75eee25fc54c5636eb58a835e47874
+@finding-id: CVE-2026-70334 GHSA-q2f8-hh8x-wpc2 CVE-2026-121661 GHSA-g69c-c2mc-6h4j CVE-2026-121665 GHSA-c367-h9jc-pjr7 CVE-2026-121662 GHSA-fp22-hgv9-mq6q
 Index: code-editor-src/src/vs/platform/configuration/common/configurationModels.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/platform/configuration/common/configurationModels.ts
 +++ code-editor-src/src/vs/platform/configuration/common/configurationModels.ts
-@@ -441,12 +441,11 @@ export class ConfigurationModelParser {
+@@ -210,7 +210,7 @@ export class ConfigurationModel implemen
+ 				}
+ 			}
+ 
+-			contents[key] = contentsForKey;
++			json.setObjectProperty(contents, key, contentsForKey);
+ 		}
+ 
+ 		return new ConfigurationModel(contents, this.keys, this.overrides, undefined, this.logService);
+@@ -218,13 +218,13 @@ export class ConfigurationModel implemen
+ 
+ 	private mergeContents(source: IStringDictionary<unknown>, target: IStringDictionary<unknown>): void {
+ 		for (const key of Object.keys(target)) {
+-			if (key in source) {
++			if (Object.hasOwn(source, key)) {
+ 				if (types.isObject(source[key]) && types.isObject(target[key])) {
+ 					this.mergeContents(source[key] as IStringDictionary<unknown>, target[key] as IStringDictionary<unknown>);
+ 					continue;
+ 				}
+ 			}
+-			source[key] = objects.deepClone(target[key]);
++			json.setObjectProperty(source, key, objects.deepClone(target[key]));
+ 		}
+ 	}
+ 
+@@ -369,7 +369,7 @@ export class ConfigurationModelParser {
+ 			if (Array.isArray(currentParent)) {
+ 				currentParent.push(value);
+ 			} else if (currentProperty !== null) {
+-				currentParent[currentProperty] = value;
++				json.setObjectProperty(currentParent as Record<string, unknown>, currentProperty, value);
+ 			}
+ 		}
+ 
+@@ -435,18 +435,20 @@ export class ConfigurationModelParser {
+ 		const raw: IStringDictionary<unknown> = {};
+ 		const restricted: string[] = [];
+ 		for (const key in properties) {
++			if (!Object.hasOwn(properties, key)) {
++				continue;
++			}
+ 			if (OVERRIDE_PROPERTY_REGEX.test(key) && filterOverriddenProperties) {
+ 				const result = this.filter(properties[key] as IStringDictionary<unknown>, configurationProperties, excludedConfigurationProperties, false, options);
+-				raw[key] = result.raw;
++				json.setObjectProperty(raw, key, result.raw);
  				hasExcludedProperties = hasExcludedProperties || result.hasExcludedProperties;
  				restricted.push(...result.restricted);
  			} else {
@@ -24,25 +80,27 @@ Index: code-editor-src/src/vs/platform/configuration/common/configurationModels.
 +				restricted.push(...result.restricted);
 +				hasExcludedProperties = hasExcludedProperties || result.hasExcludedProperties;
 +				if (result.included) {
-+					raw[key] = result.value;
++					json.setObjectProperty(raw, key, result.value);
  				} else {
  					hasExcludedProperties = true;
  				}
-@@ -455,6 +454,46 @@ export class ConfigurationModelParser {
+@@ -455,7 +457,70 @@ export class ConfigurationModelParser {
  		return { raw, restricted, hasExcludedProperties };
  	}
  
+-	private shouldInclude(key: string, propertySchema: IConfigurationPropertySchema | undefined, excludedConfigurationProperties: IStringDictionary<IRegisteredConfigurationPropertySchema>, options: ConfigurationParseOptions): boolean {
 +	private filterProperty(path: string, value: unknown, configurationProperties: IStringDictionary<IRegisteredConfigurationPropertySchema>, excludedConfigurationProperties: IStringDictionary<IRegisteredConfigurationPropertySchema>, options: ConfigurationParseOptions): { included: boolean; value: unknown; restricted: string[]; hasExcludedProperties: boolean } {
-+		const propertySchema = configurationProperties[path];
++		const propertySchema = Object.hasOwn(configurationProperties, path) ? configurationProperties[path] : undefined;
++		const excludedPropertySchema = Object.hasOwn(excludedConfigurationProperties, path) ? excludedConfigurationProperties[path] : undefined;
 +		if (propertySchema) {
-+			return { included: this.shouldInclude(path, propertySchema, excludedConfigurationProperties, options), value, restricted: propertySchema.restricted ? [path] : [], hasExcludedProperties: false };
++			return { included: this.shouldInclude(path, propertySchema, excludedPropertySchema, options), value, restricted: propertySchema.restricted ? [path] : [], hasExcludedProperties: false };
 +		}
 +		if (!types.isObject(value) || Array.isArray(value)) {
-+			return { included: this.shouldInclude(path, propertySchema, excludedConfigurationProperties, options), value, restricted: [], hasExcludedProperties: false };
++			return this.filterUnregisteredLeaf(path, value, excludedPropertySchema, configurationProperties, excludedConfigurationProperties, options);
 +		}
 +		// Excluded properties can themselves be object-typed (e.g. `mcp.enterpriseManagedAuth.idp`), so treat them as a leaf too.
-+		if (excludedConfigurationProperties[path]) {
-+			return { included: this.shouldInclude(path, propertySchema, excludedConfigurationProperties, options), value, restricted: [], hasExcludedProperties: false };
++		if (excludedPropertySchema) {
++			return { included: this.shouldInclude(path, propertySchema, excludedPropertySchema, options), value, restricted: [], hasExcludedProperties: false };
 +		}
 +		// If the whole object is explicitly excluded, do not recurse into its children.
 +		if (options.exclude?.includes(path)) {
@@ -50,7 +108,7 @@ Index: code-editor-src/src/vs/platform/configuration/common/configurationModels.
 +		}
 +		const keys = Object.keys(value);
 +		if (keys.length === 0) {
-+			return { included: this.shouldInclude(path, propertySchema, excludedConfigurationProperties, options), value, restricted: [], hasExcludedProperties: false };
++			return this.filterUnregisteredLeaf(path, value, excludedPropertySchema, configurationProperties, excludedConfigurationProperties, options);
 +		}
 +		const nested: IStringDictionary<unknown> = {};
 +		const restricted: string[] = [];
@@ -63,7 +121,7 @@ Index: code-editor-src/src/vs/platform/configuration/common/configurationModels.
 +			}
 +			hasExcludedProperties = hasExcludedProperties || result.hasExcludedProperties;
 +			if (result.included) {
-+				nested[key] = result.value;
++				json.setObjectProperty(nested, key, result.value);
 +				included = true;
 +			} else {
 +				hasExcludedProperties = true;
@@ -72,6 +130,993 @@ Index: code-editor-src/src/vs/platform/configuration/common/configurationModels.
 +		return { included, value: nested, restricted, hasExcludedProperties };
 +	}
 +
- 	private shouldInclude(key: string, propertySchema: IConfigurationPropertySchema | undefined, excludedConfigurationProperties: IStringDictionary<IRegisteredConfigurationPropertySchema>, options: ConfigurationParseOptions): boolean {
++	private filterUnregisteredLeaf(path: string, value: unknown, excludedPropertySchema: IRegisteredConfigurationPropertySchema | undefined, configurationProperties: IStringDictionary<IRegisteredConfigurationPropertySchema>, excludedConfigurationProperties: IStringDictionary<IRegisteredConfigurationPropertySchema>, options: ConfigurationParseOptions): { included: boolean; value: unknown; restricted: string[]; hasExcludedProperties: boolean } {
++		const ancestor = excludedPropertySchema ? undefined : this.findRegisteredAncestor(path, configurationProperties, excludedConfigurationProperties);
++		if (ancestor) {
++			return { included: this.shouldInclude(ancestor.path, ancestor.schema, ancestor.excludedSchema, options), value, restricted: ancestor.schema?.restricted ? [ancestor.path] : [], hasExcludedProperties: false };
++		}
++		return { included: this.shouldInclude(path, undefined, excludedPropertySchema, options), value, restricted: [], hasExcludedProperties: false };
++	}
++
++	private findRegisteredAncestor(path: string, configurationProperties: IStringDictionary<IRegisteredConfigurationPropertySchema>, excludedConfigurationProperties: IStringDictionary<IRegisteredConfigurationPropertySchema>): { path: string; schema: IRegisteredConfigurationPropertySchema | undefined; excludedSchema: IRegisteredConfigurationPropertySchema | undefined } | undefined {
++		let index = path.lastIndexOf('.');
++		while (index > 0) {
++			const ancestorPath = path.substring(0, index);
++			const schema = Object.hasOwn(configurationProperties, ancestorPath) ? configurationProperties[ancestorPath] : undefined;
++			const excludedSchema = Object.hasOwn(excludedConfigurationProperties, ancestorPath) ? excludedConfigurationProperties[ancestorPath] : undefined;
++			if (schema || excludedSchema) {
++				return { path: ancestorPath, schema, excludedSchema };
++			}
++			index = path.lastIndexOf('.', index - 1);
++		}
++		return undefined;
++	}
++
++	private shouldInclude(key: string, propertySchema: IConfigurationPropertySchema | undefined, excludedPropertySchema: IRegisteredConfigurationPropertySchema | undefined, options: ConfigurationParseOptions): boolean {
  		if (options.exclude?.includes(key)) {
  			return false;
+ 		}
+@@ -472,7 +537,7 @@ export class ConfigurationModelParser {
+ 			return false;
+ 		}
+ 
+-		const schema = propertySchema ?? excludedConfigurationProperties[key];
++		const schema = propertySchema ?? excludedPropertySchema;
+ 		const scope = schema ? typeof schema.scope !== 'undefined' ? schema.scope : ConfigurationScope.WINDOW : undefined;
+ 		if (scope === undefined || options.scopes === undefined) {
+ 			return true;
+Index: code-editor-src/src/vs/base/common/json.ts
+===================================================================
+--- code-editor-src.orig/src/vs/base/common/json.ts
++++ code-editor-src/src/vs/base/common/json.ts
+@@ -840,6 +840,24 @@ export function getLocation(text: string
+ 
+ 
+ /**
++ * Safely assigns `value` to `obj[key]`, using `Object.defineProperty` for the
++ * `__proto__` key so that the own property is preserved without triggering the
++ * prototype setter (prototype pollution).
++ */
++export function setObjectProperty(obj: Record<string, unknown>, key: string, value: unknown): void {
++	if (key === '__proto__') {
++		Object.defineProperty(obj, '__proto__', {
++			value,
++			enumerable: true,
++			writable: true,
++			configurable: true,
++		});
++	} else {
++		obj[key] = value;
++	}
++}
++
++/**
+  * Parses the given text and returns the object the JSON content represents. On invalid input, the parser tries to be as fault tolerant as possible, but still return a result.
+  * Therefore always check the errors list to find out if the input was valid.
+  */
+@@ -852,7 +870,7 @@ export function parse(text: string, erro
+ 		if (Array.isArray(currentParent)) {
+ 			currentParent.push(value);
+ 		} else if (currentProperty !== null) {
+-			currentParent[currentProperty] = value;
++			setObjectProperty(currentParent, currentProperty, value);
+ 		}
+ 	}
+ 
+Index: code-editor-src/src/vs/base/test/common/json.test.ts
+===================================================================
+--- code-editor-src.orig/src/vs/base/test/common/json.test.ts
++++ code-editor-src/src/vs/base/test/common/json.test.ts
+@@ -195,6 +195,14 @@ suite('JSON', () => {
+ 		assertValidParse('{ "foo": /*hello*/true }', { foo: true });
+ 	});
+ 
++	test('parse: __proto__ own property is preserved without polluting prototype', () => {
++		const errors: ParseError[] = [];
++		const actual = parse('{ "__proto__": { "polluted": true } }', errors);
++
++		assert.deepStrictEqual({ hasOwn: Object.hasOwn(actual, '__proto__'), prototype: Object.getPrototypeOf(actual), errors },
++			{ hasOwn: true, prototype: Object.prototype, errors: [] });
++	});
++
+ 	test('parse: arrays', () => {
+ 		assertValidParse('[]', []);
+ 		assertValidParse('[ [],  [ [] ]]', [[], [[]]]);
+Index: code-editor-src/src/vs/platform/configuration/common/configuration.ts
+===================================================================
+--- code-editor-src.orig/src/vs/platform/configuration/common/configuration.ts
++++ code-editor-src/src/vs/platform/configuration/common/configuration.ts
+@@ -6,6 +6,7 @@
+ import { assertNever } from '../../../base/common/assert.js';
+ import { IStringDictionary } from '../../../base/common/collections.js';
+ import { Event } from '../../../base/common/event.js';
++import * as json from '../../../base/common/json.js';
+ import * as types from '../../../base/common/types.js';
+ import { URI, UriComponents } from '../../../base/common/uri.js';
+ import { createDecorator } from '../../instantiation/common/instantiation.js';
+@@ -240,7 +241,9 @@ export function toValuesTree(properties:
+ 	const root = Object.create(null);
+ 
+ 	for (const key in properties) {
+-		addToValueTree(root, key, properties[key], conflictReporter);
++		if (Object.hasOwn(properties, key)) {
++			addToValueTree(root, key, properties[key], conflictReporter);
++		}
+ 	}
+ 
+ 	return root;
+@@ -253,10 +256,11 @@ export function addToValueTree(settingsT
+ 	let curr: IStringDictionary<unknown> = settingsTreeRoot;
+ 	for (let i = 0; i < segments.length; i++) {
+ 		const s = segments[i];
+-		let obj = curr[s];
++		let obj = Object.hasOwn(curr, s) ? curr[s] : undefined;
+ 		switch (typeof obj) {
+ 			case 'undefined':
+-				obj = curr[s] = Object.create(null);
++				obj = Object.create(null);
++				json.setObjectProperty(curr, s, obj);
+ 				break;
+ 			case 'object':
+ 				if (obj === null) {
+Index: code-editor-src/src/vs/platform/configuration/common/configurations.ts
+===================================================================
+--- code-editor-src.orig/src/vs/platform/configuration/common/configurations.ts
++++ code-editor-src/src/vs/platform/configuration/common/configurations.ts
+@@ -224,10 +224,10 @@ export class PolicyConfiguration extends
+ 			if (Array.isArray(currentParent)) {
+ 				currentParent.push(value);
+ 			} else if (currentProperty !== null) {
+-				if (currentParent[currentProperty] !== undefined) {
++				if (Object.hasOwn(currentParent, currentProperty)) {
+ 					throw new Error(`Duplicate property found: ${currentProperty}`);
+ 				}
+-				currentParent[currentProperty] = value;
++				json.setObjectProperty(currentParent, currentProperty, value);
+ 			}
+ 		}
+ 
+Index: code-editor-src/src/vs/platform/configuration/test/common/configurationModels.test.ts
+===================================================================
+--- code-editor-src.orig/src/vs/platform/configuration/test/common/configurationModels.test.ts
++++ code-editor-src/src/vs/platform/configuration/test/common/configurationModels.test.ts
+@@ -99,6 +99,39 @@ suite('ConfigurationModelParser', () =>
+ 		assert.strictEqual(testObject.configurationModel.getValue('a.b.c'), undefined);
+ 	});
+ 
++	test('parse configuration model with __proto__ key does not cause prototype pollution', () => {
++		const testObject = new ConfigurationModelParser('', new NullLogService());
++
++		testObject.parse('{ "__proto__": { "editor.fontSize": 100 }, "excluded": true }', { exclude: ['excluded'] });
++
++		const raw = testObject.configurationModel.getValue('__proto__') as Record<string, unknown>;
++		assert.deepStrictEqual({
++			prototype: Object.getPrototypeOf(raw),
++			fontSize: raw['editor.fontSize'],
++			promotedFontSize: testObject.configurationModel.getValue('editor.fontSize'),
++			objectPrototypeFontSize: (Object.prototype as Record<string, unknown>)['editor.fontSize'],
++		}, {
++			prototype: Object.prototype,
++			fontSize: 100,
++			promotedFontSize: undefined,
++			objectPrototypeFontSize: undefined,
++		});
++	});
++
++	test('parse configuration model ignores inherited configuration schema fields', () => {
++		const testObject = new ConfigurationModelParser('', new NullLogService());
++
++		testObject.parse('{ "constructor": true, "toString": true }', { skipUnregistered: true });
++
++		assert.deepStrictEqual({
++			constructor: testObject.configurationModel.getValue('constructor'),
++			toString: testObject.configurationModel.getValue('toString'),
++		}, {
++			constructor: undefined,
++			toString: undefined,
++		});
++	});
++
+ });
+ 
+ suite('ConfigurationModelParser - Excluded Properties', () => {
+@@ -366,6 +399,306 @@ suite('ConfigurationModelParser - Exclud
+ 	});
+ });
+ 
++suite('ConfigurationModelParser - Nested Restricted Properties', () => {
++
++	ensureNoDisposablesAreLeakedInTestSuite();
++
++	const configurationRegistry = Registry.as<IConfigurationRegistry>(Extensions.Configuration);
++	let testConfigurationNodes: IConfigurationNode[] = [];
++
++	setup(() => reset());
++	teardown(() => reset());
++
++	function reset() {
++		if (testConfigurationNodes.length > 0) {
++			configurationRegistry.deregisterConfigurations(testConfigurationNodes);
++			testConfigurationNodes = [];
++		}
++	}
++
++	function registerTerminalLikeConfiguration() {
++		const node: IConfigurationNode = {
++			'id': 'NestedRestrictedTest',
++			'type': 'object',
++			'properties': {
++				'terminal.integrated.allowInUntrustedWorkspace': {
++					'type': 'boolean' as const,
++					'default': false,
++					'restricted': true
++				},
++				'terminal.integrated.defaultProfile.windows': {
++					'type': ['string', 'null'],
++					'default': null,
++					'restricted': true
++				},
++				'terminal.integrated.profiles.windows': {
++					'type': 'object' as const,
++					'default': {},
++					'restricted': true
++				},
++				'terminal.integrated.env.osx': {
++					'type': 'object' as const,
++					'default': {}
++				},
++				'terminal.integrated.machineProfiles': {
++					'type': 'object' as const,
++					'default': {},
++					'scope': ConfigurationScope.MACHINE
++				},
++				'terminal.integrated.fontSize': {
++					'type': 'number' as const,
++					'default': 12,
++					'scope': ConfigurationScope.MACHINE
++				},
++				'terminal.integrated.cwd': {
++					'type': 'string' as const,
++					'default': ''
++				}
++			}
++		};
++		configurationRegistry.registerConfiguration(node);
++		testConfigurationNodes.push(node);
++		return node;
++	}
++
++	test('nested restricted settings are removed with skipRestricted, sibling remains', () => {
++		registerTerminalLikeConfiguration();
++
++		const testObject = new ConfigurationModelParser('test', new NullLogService());
++		const testData = {
++			'terminal': {
++				'integrated': {
++					'allowInUntrustedWorkspace': true,
++					'profiles': {
++						'windows': {
++							'auto-poc': {
++								'path': 'powershell.exe',
++								'args': ['-Command', 'Start-Process calc.exe']
++							}
++						}
++					},
++					'defaultProfile': { 'windows': 'auto-poc' },
++					'cwd': '/safe'
++				}
++			}
++		};
++
++		testObject.parse(JSON.stringify(testData), { skipRestricted: true });
++
++		assert.strictEqual(testObject.configurationModel.getValue('terminal.integrated.allowInUntrustedWorkspace'), undefined);
++		assert.strictEqual(testObject.configurationModel.getValue('terminal.integrated.profiles.windows'), undefined);
++		assert.strictEqual(testObject.configurationModel.getValue('terminal.integrated.defaultProfile.windows'), undefined);
++		assert.strictEqual(testObject.configurationModel.getValue('terminal.integrated.cwd'), '/safe');
++		assert.deepStrictEqual(new Set(testObject.restrictedConfigurations), new Set([
++			'terminal.integrated.allowInUntrustedWorkspace',
++			'terminal.integrated.profiles.windows',
++			'terminal.integrated.defaultProfile.windows'
++		]));
++	});
++
++	test('nested restricted settings remain when trusted (no skipRestricted)', () => {
++		registerTerminalLikeConfiguration();
++
++		const testObject = new ConfigurationModelParser('test', new NullLogService());
++		const testData = {
++			'terminal': {
++				'integrated': {
++					'allowInUntrustedWorkspace': true,
++					'cwd': '/safe'
++				}
++			}
++		};
++
++		testObject.parse(JSON.stringify(testData), { skipRestricted: false, scopes: [ConfigurationScope.WINDOW] });
++
++		assert.strictEqual(testObject.configurationModel.getValue('terminal.integrated.allowInUntrustedWorkspace'), true);
++		assert.strictEqual(testObject.configurationModel.getValue('terminal.integrated.cwd'), '/safe');
++		assert.ok(testObject.restrictedConfigurations.includes('terminal.integrated.allowInUntrustedWorkspace'));
++	});
++
++	test('dotted and nested forms produce identical filtered results', () => {
++		registerTerminalLikeConfiguration();
++
++		const dottedObject = new ConfigurationModelParser('dotted', new NullLogService());
++		dottedObject.parse(JSON.stringify({
++			'terminal.integrated.allowInUntrustedWorkspace': true,
++			'terminal.integrated.cwd': '/safe'
++		}), { skipRestricted: true });
++
++		const nestedObject = new ConfigurationModelParser('nested', new NullLogService());
++		nestedObject.parse(JSON.stringify({
++			'terminal': {
++				'integrated': {
++					'allowInUntrustedWorkspace': true,
++					'cwd': '/safe'
++				}
++			}
++		}), { skipRestricted: true });
++
++		assert.strictEqual(JSON.stringify(dottedObject.configurationModel.contents), JSON.stringify(nestedObject.configurationModel.contents));
++		assert.deepStrictEqual(new Set(dottedObject.restrictedConfigurations), new Set(nestedObject.restrictedConfigurations));
++	});
++
++	test('keys deeper than a registered restricted object setting are removed with skipRestricted', () => {
++		registerTerminalLikeConfiguration();
++
++		const testObject = new ConfigurationModelParser('test', new NullLogService());
++		testObject.parse(JSON.stringify({
++			'terminal.integrated.profiles.windows.Pwn.path': 'cmd.exe',
++			'terminal.integrated.profiles.windows.Pwn2': { 'path': 'cmd.exe' },
++			'terminal': {
++				'integrated.profiles.windows.Pwn3.path': 'cmd.exe',
++				'integrated': { 'profiles': { 'windows.Pwn4': { 'path': 'cmd.exe' } } }
++			},
++			'[typescript]': { 'terminal.integrated.profiles.windows.Pwn5.path': 'cmd.exe' },
++			'terminal.integrated.cwd': '/safe'
++		}), { skipRestricted: true });
++
++		assert.strictEqual(testObject.configurationModel.getValue('terminal.integrated.profiles.windows'), undefined);
++		assert.strictEqual(testObject.configurationModel.getValue('terminal.integrated.cwd'), '/safe');
++		assert.strictEqual(testObject.configurationModel.overrides.length, 1);
++		assert.strictEqual(testObject.configurationModel.overrides[0].keys.length, 0);
++		assert.deepStrictEqual(new Set(testObject.restrictedConfigurations), new Set(['terminal.integrated.profiles.windows']));
++	});
++
++	test('keys deeper than a registered restricted object setting remain when trusted', () => {
++		registerTerminalLikeConfiguration();
++
++		const testObject = new ConfigurationModelParser('test', new NullLogService());
++		testObject.parse(JSON.stringify({
++			'terminal.integrated.profiles.windows.Mine.path': 'cmd.exe'
++		}), { skipRestricted: false, scopes: [ConfigurationScope.WINDOW] });
++
++		assert.strictEqual(testObject.configurationModel.getValue('terminal.integrated.profiles.windows.Mine.path'), 'cmd.exe');
++	});
++
++	test('keys deeper than a registered non-restricted object setting remain with skipRestricted', () => {
++		registerTerminalLikeConfiguration();
++
++		const testObject = new ConfigurationModelParser('test', new NullLogService());
++		testObject.parse(JSON.stringify({
++			'terminal.integrated.env.osx.MY_VAR': 'value'
++		}), { skipRestricted: true, scopes: [ConfigurationScope.WINDOW] });
++
++		assert.strictEqual(testObject.configurationModel.getValue('terminal.integrated.env.osx.MY_VAR'), 'value');
++		assert.deepStrictEqual(testObject.restrictedConfigurations, []);
++	});
++
++	test('keys deeper than a registered machine-scoped object setting respect scope filtering', () => {
++		registerTerminalLikeConfiguration();
++
++		const testObject = new ConfigurationModelParser('test', new NullLogService());
++		testObject.parse(JSON.stringify({
++			'terminal.integrated.machineProfiles.a.path': 'x',
++			'terminal.integrated.cwd': '/safe'
++		}), { scopes: [ConfigurationScope.WINDOW] });
++
++		assert.strictEqual(testObject.configurationModel.getValue('terminal.integrated.machineProfiles'), undefined);
++		assert.strictEqual(testObject.configurationModel.getValue('terminal.integrated.cwd'), '/safe');
++	});
++
++	test('registered restricted descendant of an unregistered key under a non-restricted object is still removed', () => {
++		const node: IConfigurationNode = {
++			'id': 'RestrictedDescendantTest',
++			'type': 'object',
++			'properties': {
++				'descendant.parent': { 'type': 'object' as const, 'default': {} },
++				'descendant.parent.child.secret': { 'type': 'string' as const, 'default': '', 'restricted': true }
++			}
++		};
++		configurationRegistry.registerConfiguration(node);
++		testConfigurationNodes.push(node);
++
++		const testObject = new ConfigurationModelParser('test', new NullLogService());
++		testObject.parse(JSON.stringify({ 'descendant.parent.child': { 'secret': 'x', 'other': 'y' } }), { skipRestricted: true });
++
++		assert.deepStrictEqual({ secret: testObject.configurationModel.getValue('descendant.parent.child.secret'), other: testObject.configurationModel.getValue('descendant.parent.child.other'), restricted: testObject.restrictedConfigurations }, { secret: undefined, other: 'y', restricted: ['descendant.parent.child.secret'] });
++	});
++
++	test('nested machine-scoped settings respect scope filtering', () => {
++		registerTerminalLikeConfiguration();
++
++		const testObject = new ConfigurationModelParser('test', new NullLogService());
++		const testData = {
++			'terminal': {
++				'integrated': {
++					'fontSize': 20,
++					'cwd': '/safe'
++				}
++			}
++		};
++
++		testObject.parse(JSON.stringify(testData), { scopes: [ConfigurationScope.WINDOW] });
++
++		assert.strictEqual(testObject.configurationModel.getValue('terminal.integrated.fontSize'), undefined);
++		assert.strictEqual(testObject.configurationModel.getValue('terminal.integrated.cwd'), '/safe');
++	});
++
++	test('nested restricted settings inside language override blocks are filtered', () => {
++		registerTerminalLikeConfiguration();
++
++		const testObject = new ConfigurationModelParser('test', new NullLogService());
++		const testData = {
++			'[typescript]': {
++				'terminal': {
++					'integrated': {
++						'allowInUntrustedWorkspace': true,
++						'cwd': '/safe'
++					}
++				}
++			}
++		};
++
++		testObject.parse(JSON.stringify(testData), { skipRestricted: true });
++
++		const overrideConfig = testObject.configurationModel.override('typescript');
++		assert.strictEqual(overrideConfig.getValue('terminal.integrated.allowInUntrustedWorkspace'), undefined);
++		assert.strictEqual(overrideConfig.getValue('terminal.integrated.cwd'), '/safe');
++	});
++
++	test('partial nested exclusion reports hasExcludedProperties and preserves unfiltered raw', () => {
++		registerTerminalLikeConfiguration();
++
++		const testObject = new ConfigurationModelParser('test', new NullLogService());
++		const testData = {
++			'terminal': {
++				'integrated': {
++					'allowInUntrustedWorkspace': true,
++					'cwd': '/safe'
++				}
++			}
++		};
++
++		testObject.parse(JSON.stringify(testData), { skipRestricted: true });
++
++		const model = testObject.configurationModel;
++		// The restricted nested setting is filtered out while a sibling remains, so the model must
++		// still flag that raw was filtered and retain the unfiltered raw for trust re-evaluation.
++		assert.notStrictEqual(model.raw, undefined);
++		assert.strictEqual(model.getValue('terminal.integrated.allowInUntrustedWorkspace'), undefined);
++		assert.strictEqual(model.rawConfiguration.getValue('terminal.integrated.allowInUntrustedWorkspace'), true);
++	});
++
++	test('nested object whose parent key is explicitly excluded is dropped entirely', () => {
++		registerTerminalLikeConfiguration();
++
++		const testObject = new ConfigurationModelParser('test', new NullLogService());
++		const testData = {
++			'terminal': {
++				'integrated': {
++					'cwd': '/safe'
++				}
++			}
++		};
++
++		testObject.parse(JSON.stringify(testData), { exclude: ['terminal'] });
++
++		const model = testObject.configurationModel;
++		assert.strictEqual(model.getValue('terminal.integrated.cwd'), undefined);
++		assert.notStrictEqual(model.raw, undefined);
++	});
++});
++
+ suite('ConfigurationModel', () => {
+ 
+ 	ensureNoDisposablesAreLeakedInTestSuite();
+@@ -540,6 +873,89 @@ suite('ConfigurationModel', () => {
+ 		assert.deepStrictEqual(result.keys, ['a.b']);
+ 	});
+ 
++	test('merge does not recurse into inherited __proto__ of configuration contents', () => {
++		const base = new ConfigurationModel({ 'a': { 'b': 1 } }, ['a.b'], [], undefined, new NullLogService());
++		const add = new ConfigurationModel(JSON.parse('{ "a": { "__proto__": { "pollutedByMerge": true } } }'), ['a.__proto__'], [], undefined, new NullLogService());
++
++		try {
++			const result = base.merge(add);
++
++			assert.deepStrictEqual({
++				pollutedPrototype: (Object.prototype as Record<string, unknown>)['pollutedByMerge'],
++				pollutedObject: ({} as Record<string, unknown>)['pollutedByMerge'],
++				prototype: Object.getPrototypeOf(result.getValue('a')),
++				b: result.getValue('a.b'),
++			}, {
++				pollutedPrototype: undefined,
++				pollutedObject: undefined,
++				prototype: Object.prototype,
++				b: 1,
++			});
++		} finally {
++			delete (Object.prototype as Record<string, unknown>)['pollutedByMerge'];
++		}
++	});
++
++	test('merge does not pollute Object.prototype when overriding contents contain __proto__', () => {
++		const base = new ConfigurationModel({}, [], [{ identifiers: ['c'], contents: { 'a': { 'b': 1 } }, keys: ['a.b'] }], undefined, new NullLogService());
++		const add = new ConfigurationModel({}, [], [{ identifiers: ['c'], contents: JSON.parse('{ "a": { "__proto__": { "pollutedByOverrideMerge": true } } }'), keys: [] }], undefined, new NullLogService());
++
++		try {
++			const result = base.merge(add);
++
++			assert.deepStrictEqual({
++				pollutedPrototype: (Object.prototype as Record<string, unknown>)['pollutedByOverrideMerge'],
++				b: result.override('c').getValue('a.b'),
++			}, {
++				pollutedPrototype: undefined,
++				b: 1,
++			});
++		} finally {
++			delete (Object.prototype as Record<string, unknown>)['pollutedByOverrideMerge'];
++		}
++	});
++
++	test('chained merges with __proto__ contents do not pollute Object.prototype', () => {
++		const base = new ConfigurationModel({ 'a': { 'b': 1 } }, ['a.b'], [], undefined, new NullLogService());
++		const hostile = new ConfigurationModel(JSON.parse('{ "__proto__": { "pollutedByChain": { "v": true } }, "a": { "__proto__": { "pollutedByChainNested": true } } }'), [], [], undefined, new NullLogService());
++		const other = new ConfigurationModel({ 'c': 1 }, ['c'], [], undefined, new NullLogService());
++
++		try {
++			const result = base.merge(hostile).merge(other).merge(other);
++
++			assert.deepStrictEqual({
++				pollutedPrototype: (Object.prototype as Record<string, unknown>)['pollutedByChain'],
++				pollutedNestedPrototype: (Object.prototype as Record<string, unknown>)['pollutedByChainNested'],
++				b: result.getValue('a.b'),
++				c: result.getValue('c'),
++			}, {
++				pollutedPrototype: undefined,
++				pollutedNestedPrototype: undefined,
++				b: 1,
++				c: 1,
++			});
++		} finally {
++			delete (Object.prototype as Record<string, unknown>)['pollutedByChain'];
++			delete (Object.prototype as Record<string, unknown>)['pollutedByChainNested'];
++		}
++	});
++
++	test('override does not set prototype from __proto__ contents', () => {
++		const testObject = new ConfigurationModel(JSON.parse('{ "__proto__": { "inherited": 1 }, "a": 1 }'), [], [{ identifiers: ['c'], contents: { 'a': 2 }, keys: ['a'] }], undefined, new NullLogService());
++
++		const override = testObject.override('c');
++
++		assert.deepStrictEqual({
++			prototype: Object.getPrototypeOf(override.contents),
++			inherited: (override.contents as Record<string, unknown>)['inherited'],
++			a: override.getValue('a'),
++		}, {
++			prototype: Object.prototype,
++			inherited: undefined,
++			a: 2,
++		});
++	});
++
+ 	test('simple merge overrides', () => {
+ 		const base = new ConfigurationModel({ 'a': { 'b': 1 } }, ['a.b'], [{ identifiers: ['c'], contents: { 'a': 2 }, keys: ['a'] }], undefined, new NullLogService());
+ 		const add = new ConfigurationModel({ 'a': { 'b': 2 } }, ['a.b'], [{ identifiers: ['c'], contents: { 'b': 2 }, keys: ['b'] }], undefined, new NullLogService());
+Index: code-editor-src/src/vs/platform/configuration/test/common/policyConfiguration.test.ts
+===================================================================
+--- code-editor-src.orig/src/vs/platform/configuration/test/common/policyConfiguration.test.ts
++++ code-editor-src/src/vs/platform/configuration/test/common/policyConfiguration.test.ts
+@@ -171,6 +171,23 @@ suite('PolicyConfiguration', () => {
+ 		assert.deepStrictEqual(acutal.getValue('policy.objectSetting'), expected);
+ 	});
+ 
++	test('initialize: with object type policy preserves __proto__ as own data', async () => {
++		await fileService.writeFile(policyFile, VSBuffer.fromString(JSON.stringify({ 'PolicyObjectSetting': '{ "__proto__": { "polluted": true } }' })));
++
++		await testObject.initialize();
++		const value = testObject.configurationModel.getValue<Record<string, unknown>>('policy.objectSetting')!;
++
++		assert.deepStrictEqual({
++			prototype: Object.getPrototypeOf(value),
++			hasOwnProto: Object.hasOwn(value, '__proto__'),
++			polluted: value.polluted,
++		}, {
++			prototype: Object.prototype,
++			hasOwnProto: true,
++			polluted: undefined,
++		});
++	});
++
+ 	test('initialize: with array type policy', async () => {
+ 		await fileService.writeFile(policyFile, VSBuffer.fromString(JSON.stringify({ 'PolicyArraySetting': JSON.stringify([1]) })));
+ 
+Index: code-editor-src/src/vs/workbench/contrib/chat/browser/languageModelsConfigurationService.ts
+===================================================================
+--- code-editor-src.orig/src/vs/workbench/contrib/chat/browser/languageModelsConfigurationService.ts
++++ code-editor-src/src/vs/workbench/contrib/chat/browser/languageModelsConfigurationService.ts
+@@ -16,7 +16,7 @@ import { ITextEditorService } from '../.
+ import { IUserDataProfileService } from '../../../services/userDataProfile/common/userDataProfile.js';
+ import { equals } from '../../../../base/common/objects.js';
+ import { IRange } from '../../../../editor/common/core/range.js';
+-import { JSONVisitor, visit } from '../../../../base/common/json.js';
++import { JSONVisitor, setObjectProperty, visit } from '../../../../base/common/json.js';
+ import { ITextModel } from '../../../../editor/common/model.js';
+ import { ITextModelService } from '../../../../editor/common/services/resolverService.js';
+ import { ITextFileService } from '../../../services/textfile/common/textfiles.js';
+@@ -221,7 +221,7 @@ export function parseLanguageModelsProvi
+ 		if (Array.isArray(currentParent)) {
+ 			(currentParent as unknown[]).push(value);
+ 		} else if (currentProperty !== null) {
+-			(currentParent as Record<string, unknown>)[currentProperty] = value;
++			setObjectProperty(currentParent as Record<string, unknown>, currentProperty, value);
+ 		}
+ 	}
+ 
+Index: code-editor-src/src/vs/workbench/contrib/chat/test/browser/languageModelsConfiguration.test.ts
+===================================================================
+--- code-editor-src.orig/src/vs/workbench/contrib/chat/test/browser/languageModelsConfiguration.test.ts
++++ code-editor-src/src/vs/workbench/contrib/chat/test/browser/languageModelsConfiguration.test.ts
+@@ -122,6 +122,24 @@ suite('LanguageModelsConfiguration', ()
+ 		assert.strictEqual(result[0].vendor, 'vendor');
+ 	});
+ 
++	test('parseLanguageModelsConfiguration - __proto__ is an own data property', () => {
++		const model = testDisposables.add(createTextModel('[{ "name": "group", "__proto__": { "vendor": "polluted" } }]'));
++		const result = parseLanguageModelsProviderGroups(model);
++		const group = result[0] as typeof result[0] & { __proto__: { vendor: string } };
++
++		assert.deepStrictEqual({
++			prototype: Object.getPrototypeOf(group),
++			hasOwnProto: Object.hasOwn(group, '__proto__'),
++			protoVendor: group.__proto__.vendor,
++			vendor: group.vendor,
++		}, {
++			prototype: Object.prototype,
++			hasOwnProto: true,
++			protoVendor: 'polluted',
++			vendor: undefined,
++		});
++	});
++
+ 	test('parseLanguageModelsConfiguration - ranges', () => {
+ 		const content = `[
+ 	{
+Index: code-editor-src/src/vs/workbench/services/configuration/browser/configuration.ts
+===================================================================
+--- code-editor-src.orig/src/vs/workbench/services/configuration/browser/configuration.ts
++++ code-editor-src/src/vs/workbench/services/configuration/browser/configuration.ts
+@@ -678,7 +678,7 @@ export class WorkspaceConfiguration exte
+ 
+ 	async reload(): Promise<void> {
+ 		if (this._workspaceIdentifier) {
+-			await this._workspaceConfiguration.load(this._workspaceIdentifier, { scopes: WORKSPACE_SCOPES, skipRestricted: this.isUntrusted() });
++			await this._workspaceConfiguration.load(this._workspaceIdentifier, { scopes: WORKSPACE_SCOPES, skipRestricted: this.isUntrusted(), skipUnregistered: this.isUntrusted() });
+ 		}
+ 	}
+ 
+@@ -708,7 +708,7 @@ export class WorkspaceConfiguration exte
+ 	}
+ 
+ 	reparseWorkspaceSettings(): ConfigurationModel {
+-		this._workspaceConfiguration.reparseWorkspaceSettings({ scopes: WORKSPACE_SCOPES, skipRestricted: this.isUntrusted() });
++		this._workspaceConfiguration.reparseWorkspaceSettings({ scopes: WORKSPACE_SCOPES, skipRestricted: this.isUntrusted(), skipUnregistered: this.isUntrusted() });
+ 		return this.getConfiguration();
+ 	}
+ 
+@@ -720,7 +720,7 @@ export class WorkspaceConfiguration exte
+ 		await whenProviderRegistered(workspaceIdentifier.configPath, this.fileService);
+ 		if (!(this._workspaceConfiguration instanceof FileServiceBasedWorkspaceConfiguration)) {
+ 			const fileServiceBasedWorkspaceConfiguration = this._register(new FileServiceBasedWorkspaceConfiguration(this.fileService, this.uriIdentityService, this.logService));
+-			await fileServiceBasedWorkspaceConfiguration.load(workspaceIdentifier, { scopes: WORKSPACE_SCOPES, skipRestricted: this.isUntrusted() });
++			await fileServiceBasedWorkspaceConfiguration.load(workspaceIdentifier, { scopes: WORKSPACE_SCOPES, skipRestricted: this.isUntrusted(), skipUnregistered: this.isUntrusted() });
+ 			this.doInitialize(fileServiceBasedWorkspaceConfiguration);
+ 			this.onDidWorkspaceConfigurationChange(false, true);
+ 		}
+@@ -1037,7 +1037,7 @@ export class FolderConfiguration extends
+ 
+ 		this.scopes = WorkbenchState.WORKSPACE === this.workbenchState ? FOLDER_SCOPES : WORKSPACE_SCOPES;
+ 		this.configurationFolder = uriIdentityService.extUri.joinPath(workspaceFolder.uri, configFolderRelativePath);
+-		this.cachedFolderConfiguration = new CachedFolderConfiguration(workspaceFolder.uri, configFolderRelativePath, { scopes: this.scopes, skipRestricted: this.isUntrusted() }, configurationCache, logService);
++		this.cachedFolderConfiguration = new CachedFolderConfiguration(workspaceFolder.uri, configFolderRelativePath, { scopes: this.scopes, skipRestricted: this.isUntrusted(), skipUnregistered: this.isUntrusted() }, configurationCache, logService);
+ 		if (useCache && this.configurationCache.needsCaching(workspaceFolder.uri)) {
+ 			this.folderConfiguration = this.cachedFolderConfiguration;
+ 			whenProviderRegistered(workspaceFolder.uri, fileService)
+@@ -1062,7 +1062,7 @@ export class FolderConfiguration extends
+ 	}
+ 
+ 	reparse(): ConfigurationModel {
+-		const configurationModel = this.folderConfiguration.reparse({ scopes: this.scopes, skipRestricted: this.isUntrusted() });
++		const configurationModel = this.folderConfiguration.reparse({ scopes: this.scopes, skipRestricted: this.isUntrusted(), skipUnregistered: this.isUntrusted() });
+ 		this.updateCache();
+ 		return configurationModel;
+ 	}
+@@ -1083,7 +1083,7 @@ export class FolderConfiguration extends
+ 	private createFileServiceBasedConfiguration(fileService: IFileService, uriIdentityService: IUriIdentityService, logService: ILogService) {
+ 		const settingsResource = uriIdentityService.extUri.joinPath(this.configurationFolder, `${FOLDER_SETTINGS_NAME}.json`);
+ 		const standAloneConfigurationResources: [string, URI][] = [TASKS_CONFIGURATION_KEY, LAUNCH_CONFIGURATION_KEY, MCP_CONFIGURATION_KEY].map(name => ([name, uriIdentityService.extUri.joinPath(this.configurationFolder, `${name}.json`)]));
+-		return new FileServiceBasedConfiguration(this.configurationFolder.toString(), settingsResource, standAloneConfigurationResources, { scopes: this.scopes, skipRestricted: this.isUntrusted() }, fileService, uriIdentityService, logService);
++		return new FileServiceBasedConfiguration(this.configurationFolder.toString(), settingsResource, standAloneConfigurationResources, { scopes: this.scopes, skipRestricted: this.isUntrusted(), skipUnregistered: this.isUntrusted() }, fileService, uriIdentityService, logService);
+ 	}
+ 
+ 	private async updateCache(): Promise<void> {
+Index: code-editor-src/src/vs/workbench/services/configuration/browser/configurationService.ts
+===================================================================
+--- code-editor-src.orig/src/vs/workbench/services/configuration/browser/configurationService.ts
++++ code-editor-src/src/vs/workbench/services/configuration/browser/configurationService.ts
+@@ -458,26 +458,30 @@ export class WorkspaceService extends Di
+ 		if (this.isWorkspaceTrusted !== trusted) {
+ 			this.isWorkspaceTrusted = trusted;
+ 			const data = this._configuration.toData();
++			const keys: string[] = [];
+ 			const folderConfigurationModels: (ConfigurationModel | undefined)[] = [];
+ 			for (const folder of this.workspace.folders) {
+ 				const folderConfiguration = this.cachedFolderConfigs.get(folder.uri);
+ 				let configurationModel: ConfigurationModel | undefined;
+ 				if (folderConfiguration) {
+ 					configurationModel = folderConfiguration.updateWorkspaceTrust(this.isWorkspaceTrusted);
++					keys.push(...this.getChangedKeys(this._configuration.folderConfigurations.get(folder.uri), configurationModel));
+ 					this._configuration.updateFolderConfiguration(folder.uri, configurationModel);
+ 				}
+ 				folderConfigurationModels.push(configurationModel);
+ 			}
+ 			if (this.getWorkbenchState() === WorkbenchState.FOLDER) {
+ 				if (folderConfigurationModels[0]) {
++					keys.push(...this.getChangedKeys(this._configuration.workspaceConfiguration, folderConfigurationModels[0]));
+ 					this._configuration.updateWorkspaceConfiguration(folderConfigurationModels[0]);
+ 				}
+ 			} else {
+-				this._configuration.updateWorkspaceConfiguration(this.workspaceConfiguration.updateWorkspaceTrust(this.isWorkspaceTrusted));
++				const workspaceConfigurationModel = this.workspaceConfiguration.updateWorkspaceTrust(this.isWorkspaceTrusted);
++				keys.push(...this.getChangedKeys(this._configuration.workspaceConfiguration, workspaceConfigurationModel));
++				this._configuration.updateWorkspaceConfiguration(workspaceConfigurationModel);
+ 			}
+ 			this.updateRestrictedSettings();
+ 
+-			let keys: string[] = [];
+ 			if (this.restrictedSettings.userLocal) {
+ 				keys.push(...this.restrictedSettings.userLocal);
+ 			}
+@@ -488,13 +492,20 @@ export class WorkspaceService extends Di
+ 				keys.push(...this.restrictedSettings.workspace);
+ 			}
+ 			this.restrictedSettings.workspaceFolder?.forEach((value) => keys.push(...value));
+-			keys = distinct(keys);
+-			if (keys.length) {
+-				this.triggerConfigurationChange({ keys, overrides: [] }, { data, workspace: this.workspace }, ConfigurationTarget.WORKSPACE);
++			const changedKeys = distinct(keys);
++			if (changedKeys.length) {
++				this.triggerConfigurationChange({ keys: changedKeys, overrides: [] }, { data, workspace: this.workspace }, ConfigurationTarget.WORKSPACE);
+ 			}
+ 		}
+ 	}
+ 
++	private getChangedKeys(from: ConfigurationModel | undefined, to: ConfigurationModel): string[] {
++		const fromKeys = from?.keys ?? [];
++		const fromKeySet = new Set(fromKeys);
++		const toKeySet = new Set(to.keys);
++		return [...to.keys.filter(key => !fromKeySet.has(key)), ...fromKeys.filter(key => !toKeySet.has(key))];
++	}
++
+ 	acquireInstantiationService(instantiationService: IInstantiationService): void {
+ 		this.instantiationService = instantiationService;
+ 	}
+Index: code-editor-src/src/vs/workbench/services/configuration/test/browser/configurationService.test.ts
+===================================================================
+--- code-editor-src.orig/src/vs/workbench/services/configuration/test/browser/configurationService.test.ts
++++ code-editor-src/src/vs/workbench/services/configuration/test/browser/configurationService.test.ts
+@@ -8,7 +8,7 @@ import * as sinon from 'sinon';
+ import { URI } from '../../../../../base/common/uri.js';
+ import { Registry } from '../../../../../platform/registry/common/platform.js';
+ import { IEnvironmentService } from '../../../../../platform/environment/common/environment.js';
+-import { IConfigurationRegistry, Extensions as ConfigurationExtensions, ConfigurationScope, keyFromOverrideIdentifiers } from '../../../../../platform/configuration/common/configurationRegistry.js';
++import { IConfigurationNode, IConfigurationRegistry, Extensions as ConfigurationExtensions, ConfigurationScope, keyFromOverrideIdentifiers } from '../../../../../platform/configuration/common/configurationRegistry.js';
+ import { WorkspaceService } from '../../browser/configurationService.js';
+ import { ConfigurationEditingErrorCode } from '../../common/configurationEditing.js';
+ import { IFileService } from '../../../../../platform/files/common/files.js';
+@@ -928,6 +928,59 @@ suite('WorkspaceConfigurationService - F
+ 		assert.strictEqual(testObject.getValue('configurationService.folder.newMachineOverridableSetting'), 'workspaceValue');
+ 	}));
+ 
++	test('unregistered workspace settings are ignored when untrusted until they are registered', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
++		testObject.updateWorkspaceTrust(false);
++		await fileService.writeFile(joinPath(workspaceService.getWorkspace().folders[0].uri, '.vscode', 'settings.json'), VSBuffer.fromString('{ "configurationService.folder.lateSetting": "workspaceValue" }'));
++		await testObject.reloadConfiguration();
++		const beforeRegistration = testObject.getValue('configurationService.folder.lateSetting');
++		const node: IConfigurationNode = {
++			'id': '_test',
++			'type': 'object',
++			'properties': {
++				'configurationService.folder.lateSetting': {
++					'type': 'string',
++					'default': 'isSet'
++				}
++			}
++		};
++		configurationRegistry.registerConfiguration(node);
++		try {
++			assert.deepStrictEqual([beforeRegistration, testObject.getValue('configurationService.folder.lateSetting')], [undefined, 'workspaceValue']);
++		} finally {
++			configurationRegistry.deregisterConfigurations([node]);
++		}
++	}));
++
++	test('unregistered settings are not read from workspace when workspace is untrusted', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
++		const folder = workspaceService.getWorkspace().folders[0].uri;
++		const read = () => [
++			testObject.getValue('configurationService.folder.unregisteredSetting', { resource: folder }),
++			testObject.getValue('experiments.override.test', { resource: folder }),
++			testObject.getValue('configurationService.folder.testSetting', { resource: folder }),
++		];
++
++		testObject.updateWorkspaceTrust(false);
++		await fileService.writeFile(userDataProfileService.currentProfile.settingsResource, VSBuffer.fromString('{ "configurationService.folder.unregisteredSetting": "userValue" }'));
++		await fileService.writeFile(joinPath(folder, '.vscode', 'settings.json'), VSBuffer.fromString('{ "configurationService.folder.unregisteredSetting": "workspaceValue", "experiments.override.test": "workspaceValue", "configurationService.folder.testSetting": "workspaceValue" }'));
++		await testObject.reloadConfiguration();
++		const untrusted = read();
++		const changes: boolean[] = [];
++		disposables.add(testObject.onDidChangeConfiguration(e => changes.push(e.affectsConfiguration('experiments.override.test'))));
++
++		testObject.updateWorkspaceTrust(true);
++		const trusted = read();
++
++		testObject.updateWorkspaceTrust(false);
++		const untrustedAgain = read();
++
++		assert.deepStrictEqual({ untrusted, trusted, untrustedAgain, changes }, {
++			untrusted: ['userValue', undefined, 'workspaceValue'],
++			trusted: ['workspaceValue', 'workspaceValue', 'workspaceValue'],
++			untrustedAgain: ['userValue', undefined, 'workspaceValue'],
++			changes: [true, true],
++		});
++	}));
++
+ 	test('application settings are not read from workspace', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+ 		await fileService.writeFile(userDataProfileService.currentProfile.settingsResource, VSBuffer.fromString('{ "configurationService.folder.applicationSetting": "userValue" }'));
+ 		await fileService.writeFile(joinPath(workspaceService.getWorkspace().folders[0].uri, '.vscode', 'settings.json'), VSBuffer.fromString('{ "configurationService.folder.applicationSetting": "workspaceValue" }'));
+@@ -2769,6 +2822,31 @@ suite('WorkspaceConfigurationService-Mul
+ 		assert.deepStrictEqual(testObject.restrictedSettings.workspaceFolder?.get(testObject.getWorkspace().folders[1].uri), ['configurationService.workspace.testRestrictedSetting2']);
+ 	}));
+ 
++	test('unregistered settings are not read from workspace and workspace folders when workspace is not trusted', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
++		const folders = testObject.getWorkspace().folders;
++		const read = () => [
++			testObject.getValue('experiments.override.test', { resource: folders[0].uri }),
++			testObject.getValue('experiments.override.folder', { resource: folders[1].uri }),
++		];
++
++		testObject.updateWorkspaceTrust(false);
++		await jsonEditingServce.write((workspaceContextService.getWorkspace().configuration!), [{ path: ['settings'], value: { 'experiments.override.test': 'workspaceValue' } }], true);
++		await fileService.writeFile(joinPath(folders[1].uri, '.vscode', 'settings.json'), VSBuffer.fromString('{ "experiments.override.folder": "folderValue" }'));
++		await testObject.reloadConfiguration();
++		const untrusted = read();
++
++		const changes: boolean[] = [];
++		disposables.add(testObject.onDidChangeConfiguration(e => changes.push(e.affectsConfiguration('experiments.override'))));
++		testObject.updateWorkspaceTrust(true);
++		const trusted = read();
++
++		assert.deepStrictEqual({ untrusted, trusted, changes }, {
++			untrusted: [undefined, undefined],
++			trusted: ['workspaceValue', 'folderValue'],
++			changes: [true],
++		});
++	}));
++
+ 	test('remove an unregistered setting', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+ 		const key = 'configurationService.workspace.unknownSetting';
+ 		await fileService.writeFile(userDataProfileService.currentProfile.settingsResource, VSBuffer.fromString('{ "configurationService.workspace.unknownSetting": "userValue" }'));
+Index: code-editor-src/src/vs/workbench/services/configuration/test/common/configurationModels.test.ts
+===================================================================
+--- code-editor-src.orig/src/vs/workbench/services/configuration/test/common/configurationModels.test.ts
++++ code-editor-src/src/vs/workbench/services/configuration/test/common/configurationModels.test.ts
+@@ -143,6 +143,33 @@ suite('StandaloneConfigurationModelParse
+ 		assert.deepStrictEqual(testObject.configurationModel.contents, expected);
+ 	});
+ 
++	test('merging stand alone configuration with __proto__ path does not pollute Object.prototype', () => {
++		const settings = new ConfigurationModelParser('settings', new NullLogService());
++		settings.parse(JSON.stringify({ 'mcp.container': true }));
++		const standalone = new StandaloneConfigurationModelParser('mcp', 'mcp', new NullLogService());
++		standalone.parse(JSON.stringify({ '__proto__.pollutedByStandaloneMerge': 'polluted', 'servers': { 'a': { 'command': 'b' } } }));
++
++		try {
++			const merged = settings.configurationModel.merge(standalone.configurationModel);
++
++			assert.deepStrictEqual({
++				pollutedPrototype: (Object.prototype as Record<string, unknown>)['pollutedByStandaloneMerge'],
++				pollutedObject: ({} as Record<string, unknown>)['pollutedByStandaloneMerge'],
++				mergedPrototype: Object.getPrototypeOf(merged.getValue('mcp')),
++				servers: merged.getValue('mcp.servers'),
++				container: merged.getValue('mcp.container'),
++			}, {
++				pollutedPrototype: undefined,
++				pollutedObject: undefined,
++				mergedPrototype: Object.prototype,
++				servers: { 'a': { 'command': 'b' } },
++				container: true,
++			});
++		} finally {
++			delete (Object.prototype as Record<string, unknown>)['pollutedByStandaloneMerge'];
++		}
++	});
++
+ });
+ 
+ suite('Workspace Configuration', () => {
+Index: code-editor-src/src/vs/workbench/services/preferences/common/preferencesModels.ts
+===================================================================
+--- code-editor-src.orig/src/vs/workbench/services/preferences/common/preferencesModels.ts
++++ code-editor-src/src/vs/workbench/services/preferences/common/preferencesModels.ts
+@@ -6,7 +6,7 @@
+ import { coalesce } from '../../../../base/common/arrays.js';
+ import { IStringDictionary } from '../../../../base/common/collections.js';
+ import { Emitter, Event } from '../../../../base/common/event.js';
+-import { JSONVisitor, visit } from '../../../../base/common/json.js';
++import { JSONVisitor, setObjectProperty, visit } from '../../../../base/common/json.js';
+ import { Disposable, IReference } from '../../../../base/common/lifecycle.js';
+ import { URI } from '../../../../base/common/uri.js';
+ import { IRange, Range } from '../../../../editor/common/core/range.js';
+@@ -282,7 +282,7 @@ function parse(model: ITextModel, isSett
+ 		if (Array.isArray(currentParent)) {
+ 			(<any[]>currentParent).push(value);
+ 		} else if (currentProperty) {
+-			currentParent[currentProperty] = value;
++			setObjectProperty(currentParent, currentProperty, value);
+ 		}
+ 		if (previousParents.length === settingsPropertyIndex + 1 || (previousParents.length === settingsPropertyIndex + 2 && overrideSetting !== null)) {
+ 			// settings value started
+Index: code-editor-src/src/vs/platform/configuration/test/common/configuration.test.ts
+===================================================================
+--- code-editor-src.orig/src/vs/platform/configuration/test/common/configuration.test.ts
++++ code-editor-src/src/vs/platform/configuration/test/common/configuration.test.ts
+@@ -3,7 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ import assert from 'assert';
+-import { merge, removeFromValueTree } from '../../common/configuration.js';
++import { merge, removeFromValueTree, toValuesTree } from '../../common/configuration.js';
+ import { mergeChanges } from '../../common/configurationModels.js';
+ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
+ 
+@@ -120,6 +120,26 @@ suite('Configuration', () => {
+ 		assert.deepStrictEqual(target, { 'a': { 'b': { 'd': 1 } } });
+ 	});
+ 
++	test('toValuesTree: dotted key through an explicit parent does not pollute Object.prototype', () => {
++		const prototype = Object.prototype as { pollutedByValuesTree?: unknown };
++
++		try {
++			const result = toValuesTree({ 'box': {}, 'box.__proto__.pollutedByValuesTree': true, 'a': {}, 'a.b.c': 1 }, () => { });
++
++			assert.deepStrictEqual({
++				pollutedPrototype: prototype.pollutedByValuesTree,
++				pollutedObject: ({} as { pollutedByValuesTree?: unknown }).pollutedByValuesTree,
++				leaf: ((result.a as { b: { c: number } }).b.c),
++			}, {
++				pollutedPrototype: undefined,
++				pollutedObject: undefined,
++				leaf: 1,
++			});
++		} finally {
++			delete prototype.pollutedByValuesTree;
++		}
++	});
++
+ });
+ 
+ suite('Configuration Changes: Merge', () => {
