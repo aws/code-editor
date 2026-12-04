@@ -72,6 +72,8 @@ common/add-openvsx-verification-check.diff
 common/finding-override-undici.diff
 common/finding-override-form-data.diff
 common/finding-override-tar.diff
+common/finding-override-follow-redirects.diff
+common/finding-override-zod.diff
 common/copilot-restrict-debug-override-urls-to-user-scope.diff
 common/ghsa-config-nested-restricted-settings.diff
 common/fix-workspace-trust-enabled-non-boolean.diff

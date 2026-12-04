@@ -1,0 +1,19 @@
+Override follow-redirects to ^1.16.1 in remote/package.json.
+
+@generated
+@generator: scripts/patches/apply-override.sh --patch common/finding-override-follow-redirects.diff --override 'remote/package.json@global:follow-redirects=^1.16.1'
+@override-package: follow-redirects@^1.16.1
+
+Index: code-editor-src/remote/package.json
+===================================================================
+--- code-editor-src.orig/remote/package.json
++++ code-editor-src/remote/package.json
+@@ -57,6 +57,7 @@
+     "ip-address": "^10.3.1",
+     "@github/copilot": "^1.0.43",
+     "undici": "^7.30.1",
+-    "tar": "^7.5.19"
++    "tar": "^7.5.19",
++    "follow-redirects": "^1.16.1"
+   }
+ }

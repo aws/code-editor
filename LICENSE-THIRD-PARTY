@@ -6935,7 +6935,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ******************************
 
 follow-redirects
-1.16.0 <https://github.com/follow-redirects/follow-redirects>
+1.16.3 <https://github.com/follow-redirects/follow-redirects>
 Copyright 2014–present Olivier Lalonde <olalonde@gmail.com>, James Talmage <james@talmage.io>, Ruben Verborgh
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
@@ -9082,7 +9082,7 @@ SOFTWARE.
 ******************************
 
 shell-quote
-1.10.0 <https://github.com/ljharb/shell-quote>
+1.12.0 <https://github.com/ljharb/shell-quote>
 The MIT License
 
 Copyright (c) 2013 James Halliday (mail@substack.net)
@@ -9492,7 +9492,7 @@ THE SOFTWARE.
 ******************************
 
 undici
-7.29.1 <https://github.com/nodejs/undici>
+7.30.3 <https://github.com/nodejs/undici>
 MIT License
 
 Copyright (c) Matteo Collina and Undici contributors
@@ -9950,7 +9950,7 @@ SOFTWARE.
 ******************************
 
 ws
-8.21.0 <https://github.com/websockets/ws>
+8.23.1 <https://github.com/websockets/ws>
 Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com>
 Copyright (c) 2013 Arnout Kazemier and contributors
 Copyright (c) 2016 Luigi Pinca and contributors
@@ -10201,7 +10201,7 @@ SOFTWARE.
 ******************************
 
 zod
-4.3.6 <https://github.com/colinhacks/zod>
+4.6.7 <https://github.com/colinhacks/zod>
 MIT License
 
 Copyright (c) 2025 Colin McDonnell
