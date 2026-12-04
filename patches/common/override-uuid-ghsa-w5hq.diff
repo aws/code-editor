@@ -12,8 +12,8 @@ Index: code-editor-src/package.json
      "ssh2": {
        "cpu-features": "0.0.0"
      },
--    "follow-redirects": "^1.16.0"
-+    "follow-redirects": "^1.16.0",
+-    "follow-redirects": "^1.16.1"
++    "follow-redirects": "^1.16.1",
 +    "uuid": "^14.0.0"
    },
    "repository": {

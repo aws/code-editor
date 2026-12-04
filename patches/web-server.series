@@ -48,6 +48,8 @@ common/fix-credential-provider-host-match.diff
 common/fix-snippets-path-traversal.diff
 common/fix-remote-hosts-loopback.diff
 common/finding-override-undici.diff
+common/finding-override-follow-redirects.diff
+common/finding-override-zod.diff
 common/finding-override-form-data.diff
 common/fix-copilot-debug-override-user-scope.diff
 common/fix-config-nested-restricted-settings.diff

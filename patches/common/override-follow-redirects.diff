@@ -1,8 +1,8 @@
-Override follow-redirects to ^1.16.0.
+Override follow-redirects to ^1.16.1.
 
 @generated
-@generator: apply-override.sh --patch common/override-follow-redirects.diff --override 'global:follow-redirects=^1.16.0'
-@override-package: follow-redirects@^1.16.0
+@generator: apply-override.sh --patch common/override-follow-redirects.diff --override 'global:follow-redirects=^1.16.1'
+@override-package: follow-redirects@^1.16.1
 
 Index: code-editor-src/package.json
 ===================================================================
@@ -14,7 +14,7 @@ Index: code-editor-src/package.json
        "cpu-features": "0.0.0"
 -    }
 +    },
-+    "follow-redirects": "^1.16.0"
++    "follow-redirects": "^1.16.1"
    },
    "repository": {
      "type": "git",
