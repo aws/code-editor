@@ -1,0 +1,21 @@
+Override nested @github/copilot-sdk zod to ^4.6.6 in remote/package.json.
+
+@generated
+@generator: scripts/patches/apply-override.sh --patch common/finding-override-zod.diff --override 'remote/package.json@nested:@github/copilot-sdk:zod=^4.6.6'
+@override-package: zod@^4.6.6
+
+Index: code-editor-src/remote/package.json
+===================================================================
+--- code-editor-src.orig/remote/package.json
++++ code-editor-src/remote/package.json
+@@ -58,6 +58,9 @@
+     "@github/copilot": "^1.0.43",
+     "undici": "^7.30.1",
+     "tar": "^7.5.19",
+-    "follow-redirects": "^1.16.1"
++    "follow-redirects": "^1.16.1",
++    "@github/copilot-sdk": {
++      "zod": "^4.6.6"
++    }
+   }
+ }

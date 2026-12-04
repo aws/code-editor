@@ -13,7 +13,7 @@ Index: code-editor-src/package.json
 @@ -251,7 +251,8 @@
        "cpu-features": "0.0.0"
      },
-     "follow-redirects": "^1.16.0",
+     "follow-redirects": "^1.16.1",
 -    "uuid": "^14.0.0"
 +    "uuid": "^14.0.0",
 +    "ip-address": "^10.3.1"
