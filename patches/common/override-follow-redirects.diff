@@ -1,4 +1,4 @@
-Description: Override follow-redirects to ^1.16.0 to fix GHSA-r4q5-vmmm-2653 (custom header leak on cross-domain redirect)
+Description: Override follow-redirects to ^1.16.1 to fix GHSA-r4q5-vmmm-2653 (custom header leak on cross-domain redirect) and CVE-2026-111755, CVE-2026-111756
 Author: Amazon Web Services
 Index: b/package.json
 ===================================================================
@@ -10,7 +10,7 @@ Index: b/package.json
      "@tootallnate/once": "^3.0.1",
 -    "picomatch": "^2.3.2"
 +    "picomatch": "^2.3.2",
-+    "follow-redirects": "^1.16.0"
++    "follow-redirects": "^1.16.1"
    },
    "repository": {
      "type": "git",
@@ -24,6 +24,6 @@ Index: b/remote/package.json
      "@tootallnate/once": "^3.0.1",
 -    "picomatch": "^2.3.2"
 +    "picomatch": "^2.3.2",
-+    "follow-redirects": "^1.16.0"
++    "follow-redirects": "^1.16.1"
    }
  }

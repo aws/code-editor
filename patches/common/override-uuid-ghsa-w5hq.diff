@@ -8,8 +8,8 @@ Index: b/package.json
      "playwright": "^1.55.1",
      "@tootallnate/once": "^3.0.1",
      "picomatch": "^2.3.2",
--    "follow-redirects": "^1.16.0"
-+    "follow-redirects": "^1.16.0",
+-    "follow-redirects": "^1.16.1"
++    "follow-redirects": "^1.16.1",
 +    "uuid": "^14.0.0"
    },
    "repository": {
@@ -22,8 +22,8 @@ Index: b/remote/package.json
      "node-gyp-build": "4.8.1",
      "@tootallnate/once": "^3.0.1",
      "picomatch": "^2.3.2",
--    "follow-redirects": "^1.16.0"
-+    "follow-redirects": "^1.16.0",
+-    "follow-redirects": "^1.16.1"
++    "follow-redirects": "^1.16.1",
 +    "uuid": "^14.0.0"
    }
  }

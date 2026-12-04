@@ -13,7 +13,7 @@ Index: b/package.json
 @@ -240,7 +240,8 @@
      "@tootallnate/once": "^3.0.1",
      "picomatch": "^2.3.2",
-     "follow-redirects": "^1.16.0",
+     "follow-redirects": "^1.16.1",
 -    "uuid": "^14.0.0"
 +    "uuid": "^14.0.0",
 +    "ip-address": "^10.3.1"
@@ -27,7 +27,7 @@ Index: b/remote/package.json
 @@ -46,6 +46,7 @@
      "@tootallnate/once": "^3.0.1",
      "picomatch": "^2.3.2",
-     "follow-redirects": "^1.16.0",
+     "follow-redirects": "^1.16.1",
 -    "uuid": "^14.0.0"
 +    "uuid": "^14.0.0",
 +    "ip-address": "^10.3.1"
