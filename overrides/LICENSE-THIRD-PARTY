@@ -4557,7 +4557,7 @@ THE SOFTWARE.
 ******************************
 
 follow-redirects
-1.16.0 <https://github.com/follow-redirects/follow-redirects>
+1.16.3 <https://github.com/follow-redirects/follow-redirects>
 Copyright 2014–present Olivier Lalonde <olalonde@gmail.com>, James Talmage <james@talmage.io>, Ruben Verborgh
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
@@ -6212,7 +6212,7 @@ PERFORMANCE OF THIS SOFTWARE.
 ******************************
 
 undici
-7.29.1 <https://github.com/nodejs/undici>
+7.30.3 <https://github.com/nodejs/undici>
 MIT License
 
 Copyright (c) Matteo Collina and Undici contributors
