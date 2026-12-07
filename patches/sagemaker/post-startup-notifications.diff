@@ -4,6 +4,11 @@ Introduces a built-in extension that displays notifications to users after
 the editor starts, supporting configurable notification messages for the
 SageMaker environment.
 
+The extension is a pnpm workspace member (root pnpm-workspace.yaml packages:)
+so its dependencies are installed. @types/vscode, one of its devDependencies,
+is excluded from hoisting so it cannot shadow src/vscode-dts/vscode.d.ts for
+other packages.
+
 Index: code-editor-src/extensions/post-startup-notifications/.vscode/extensions.json
 ===================================================================
 --- /dev/null
@@ -727,3 +732,15 @@ Index: code-editor-src/pnpm-workspace.yaml
    - extensions/references-view
    - extensions/search-result
    - extensions/simple-browser
+@@ -58,6 +59,11 @@ nodeLinker: isolated
+ # Don't hoist the workspace packages by their names (emmet, gulp, npm, git, ...) into
+ # node_modules/.pnpm/node_modules, where they would hide the npm packages of the same name.
+ hoistWorkspacePackages: false
++# post-startup-notifications declares @types/vscode. Keep it out of node_modules/.pnpm/node_modules, or packages that
++# import 'vscode' (vscode-languageclient, ...) resolve it there and clash with src/vscode-dts/vscode.d.ts.
++hoistPattern:
++  - '*'
++  - '!@types/vscode'
+ strictPeerDependencies: false
+ autoInstallPeers: false
+ dedupePeerDependents: false
