@@ -15,7 +15,7 @@ Index: code-editor-src/src/vs/platform/update/common/update.config.contribution.
 -			default: 'default',
 +			default: 'none',
  			scope: ConfigurationScope.APPLICATION,
- 			description: localize('updateMode', "Configure whether you receive automatic updates. Requires a restart after change. The updates are fetched from a Microsoft online service."),
+ 			description: localize('updateMode', "Configure whether you receive automatic updates. The updates are fetched from a Microsoft online service."),
  			tags: ['usesOnlineServices'],
 @@ -65,7 +65,7 @@ configurationRegistry.registerConfigurat
  		},
@@ -26,7 +26,7 @@ Index: code-editor-src/src/vs/platform/update/common/update.config.contribution.
  			scope: ConfigurationScope.APPLICATION,
  			title: localize('enableWindowsBackgroundUpdatesTitle', "Enable Background Updates"),
  			description: localize('enableWindowsBackgroundUpdates', "Enable to download and install new VS Code versions in the background."),
-@@ -73,7 +73,7 @@ configurationRegistry.registerConfigurat
+@@ -102,7 +102,7 @@ configurationRegistry.registerConfigurat
  		},
  		'update.showReleaseNotes': {
  			type: 'boolean',
@@ -34,12 +34,12 @@ Index: code-editor-src/src/vs/platform/update/common/update.config.contribution.
 +			default: false,
  			scope: ConfigurationScope.APPLICATION,
  			description: localize('showReleaseNotes', "Show Release Notes after an update. The Release Notes are fetched from a Microsoft online service."),
- 			tags: ['usesOnlineServices']
+ 			tags: ['usesOnlineServices'],
 Index: code-editor-src/src/vs/workbench/contrib/preferences/common/preferencesContribution.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/contrib/preferences/common/preferencesContribution.ts
 +++ code-editor-src/src/vs/workbench/contrib/preferences/common/preferencesContribution.ts
-@@ -111,7 +111,7 @@ registry.registerConfiguration({
+@@ -117,7 +117,7 @@ registry.registerConfiguration({
  		'workbench.settings.enableNaturalLanguageSearch': {
  			'type': 'boolean',
  			'description': nls.localize('enableNaturalLanguageSettingsSearch', "Controls whether to enable the natural language search mode for settings. The natural language search is provided by a Microsoft online service."),
@@ -52,7 +52,7 @@ Index: code-editor-src/src/vs/workbench/services/assignment/common/assignmentSer
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/services/assignment/common/assignmentService.ts
 +++ code-editor-src/src/vs/workbench/services/assignment/common/assignmentService.ts
-@@ -329,7 +329,7 @@ registry.registerConfiguration({
+@@ -766,7 +766,7 @@ registry.registerConfiguration({
  		'workbench.enableExperiments': {
  			'type': 'boolean',
  			'description': localize('workbench.enableExperiments', "Fetches experiments to run from a Microsoft online service."),
