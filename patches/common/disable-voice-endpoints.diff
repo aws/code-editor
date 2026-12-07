@@ -1,0 +1,49 @@
+Disable the voice and dictation backends
+
+Voice Mode and dictation open WebSockets to a cloud backend taken from
+product.json (voiceWsUrl) or from the agents.voice.backendUrl setting.
+Both URL helpers now return an empty URL, so neither feature can connect,
+whatever the user settings are. Callers already treat an empty URL as
+"not configured".
+
+Index: code-editor-src/src/vs/workbench/contrib/chat/browser/voiceClient/voiceEndpoint.ts
+===================================================================
+--- code-editor-src.orig/src/vs/workbench/contrib/chat/browser/voiceClient/voiceEndpoint.ts
++++ code-editor-src/src/vs/workbench/contrib/chat/browser/voiceClient/voiceEndpoint.ts
+@@ -10,32 +10,13 @@ const VOICE_PATH = '/realtime/voice';
+ const TRANSCRIPTION_PATH = '/realtime/transcription';
+ 
+ export function getVoiceWebSocketUrl(configurationService: IConfigurationService, productService: IProductService): string {
+-	const configured = configurationService.getValue<string>('agents.voice.backendUrl');
+-	const configuredUrl = typeof configured === 'string' ? configured.trim() : '';
+-	return configuredUrl || productService.voiceWsUrl || '';
++	// Code Editor: voice backends are disabled
++	return '';
+ }
+ 
+ export function getTranscriptionWebSocketUrl(configurationService: IConfigurationService, productService: IProductService): string {
+-	const configured = configurationService.getValue<string>('agents.voice.backendUrl');
+-	const configuredUrl = typeof configured === 'string' ? configured.trim() : '';
+-	const voiceUrl = configuredUrl && isLoopbackWebSocketUrl(configuredUrl)
+-		? configuredUrl
+-		: productService.voiceWsUrl || '';
+-	if (!voiceUrl) {
+-		return '';
+-	}
+-
+-	try {
+-		const url = new URL(voiceUrl);
+-		const path = url.pathname.endsWith('/') ? url.pathname.slice(0, -1) : url.pathname;
+-		if (!path.endsWith(VOICE_PATH)) {
+-			return '';
+-		}
+-		url.pathname = `${path.slice(0, -VOICE_PATH.length)}${TRANSCRIPTION_PATH}`;
+-		return url.toString();
+-	} catch {
+-		return '';
+-	}
++	// Code Editor: dictation backends are disabled
++	return '';
+ }
+ 
+ export function addWebSocketAuthToken(url: string, token: string): string {

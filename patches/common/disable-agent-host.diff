@@ -1,0 +1,216 @@
+Disable the agent host
+
+Code Editor does not ship the agent host (Copilot SDK, Claude and Codex
+harnesses). The server never spawns it, never opens its WebSocket listener
+and never bridges to a shared host: the agent host IPC channel always
+answers "unavailable". --agent-host-port/--agent-host-path are parsed and
+ignored with a warning, GitHub environment hosting fails closed, and
+--agent-host-ca exits with an error instead of starting the Copilot runtime.
+In the workbench the agent host is always reported as disabled, and the
+window never connects to remote agent hosts.
+
+Index: code-editor-src/src/server-main.ts
+===================================================================
+--- code-editor-src.orig/src/server-main.ts
++++ code-editor-src/src/server-main.ts
+@@ -46,14 +46,9 @@ const shouldSpawnCli = parsedArgs.help |
+ const nlsConfiguration = await resolveNLSConfiguration({ userLocale: 'en', osLocale: 'en', commit: product.commit, nlsMetadataHash: product.nlsMetadataHash, userDataPath: '', nlsMetadataPath: import.meta.dirname });
+ 
+ if (parsedArgs['agent-host-ca'] !== undefined) {
+-	try {
+-		await bootstrapCode(nlsConfiguration);
+-		const { runAgentHostCertificateCommand } = await import('./vs/platform/agentHost/node/copilot/copilotSandboxCertificateCli.js');
+-		process.exitCode = await runAgentHostCertificateCommand(parsedArgs['agent-host-ca'], parsedArgs['agent-host-ca-confirm'] === true);
+-	} catch (error) {
+-		console.error(error);
+-		process.exitCode = 1;
+-	}
++	// Code Editor: the agent host (and its Copilot sandbox CA) is disabled
++	console.error('The agent host is not supported by this server.');
++	process.exitCode = 1;
+ } else if (shouldSpawnCli) {
+ 	loadCode(nlsConfiguration).then((mod) => {
+ 		mod.spawnCli();
+Index: code-editor-src/src/vs/platform/agentHost/browser/agentHostEnablementService.ts
+===================================================================
+--- code-editor-src.orig/src/vs/platform/agentHost/browser/agentHostEnablementService.ts
++++ code-editor-src/src/vs/platform/agentHost/browser/agentHostEnablementService.ts
+@@ -30,7 +30,8 @@ export class AgentHostEnablementService
+ 	) {
+ 		super();
+ 		const aiFeaturesDisabled = observableConfigValue(ChatAIDisabledSettingId, false, configurationService);
+-		this.enabled = derived(this, reader => this._isAgentHostRuntimeAvailable && !aiFeaturesDisabled.read(reader));
++		// Code Editor: the agent host is always disabled
++		this.enabled = derived(this, () => false);
+ 		this._register(bindContextKey(AGENT_HOST_ENABLED_CONTEXT_KEY, contextKeyService, reader => this.enabled.read(reader)));
+ 
+ 		this.managedSandboxEnforced = observableFromEvent(this,
+Index: code-editor-src/src/vs/platform/agentHost/browser/remoteAgentHostServiceImpl.ts
+===================================================================
+--- code-editor-src.orig/src/vs/platform/agentHost/browser/remoteAgentHostServiceImpl.ts
++++ code-editor-src/src/vs/platform/agentHost/browser/remoteAgentHostServiceImpl.ts
+@@ -210,7 +210,8 @@ export class RemoteAgentHostService exte
+ 	) {
+ 		super();
+ 
+-		this._remoteAgentHostsEnabled = observableConfigValue(RemoteAgentHostsEnabledSettingId, true, this._configurationService);
++		// Code Editor: never connect to remote agent hosts
++		this._remoteAgentHostsEnabled = derived(this, () => false);
+ 		this._remoteAgentHostsAutoConnect = observableConfigValue(RemoteAgentHostAutoConnectSettingId, true, this._configurationService);
+ 
+ 		this._register(this._storageService.onDidChangeValue(StorageScope.APPLICATION, undefined, this._store)(e => {
+Index: code-editor-src/src/vs/server/node/serverEnvironmentService.ts
+===================================================================
+--- code-editor-src.orig/src/vs/server/node/serverEnvironmentService.ts
++++ code-editor-src/src/vs/server/node/serverEnvironmentService.ts
+@@ -99,8 +99,9 @@ export const serverOptions: OptionDescri
+ 	'remote-auto-shutdown-without-delay': { type: 'boolean' },
+ 	'inspect-ptyhost': { type: 'string', allowEmptyValue: true },
+ 
+-	'agent-host-port': { type: 'string', cat: 'o', args: 'port', description: nls.localize('agent-host-port', "The port the agent host WebSocket server should listen on.") },
+-	'agent-host-path': { type: 'string', cat: 'o', args: 'path', description: nls.localize('agent-host-path', "The path to a socket file for the agent host WebSocket server to listen on.") },
++	// Code Editor: agent host disabled; parsed and ignored (warning in serverServices.ts).
++	'agent-host-port': { type: 'string' },
++	'agent-host-path': { type: 'string' },
+ 	// Ignored: CLIs pass these for servers that predate agent host discovery through the endpoint registry.
+ 	'agent-host-bridge-port': { type: 'string' },
+ 	'agent-host-bridge-path': { type: 'string' },
+Index: code-editor-src/src/vs/server/node/serverServices.ts
+===================================================================
+--- code-editor-src.orig/src/vs/server/node/serverServices.ts
++++ code-editor-src/src/vs/server/node/serverServices.ts
+@@ -116,8 +116,8 @@ const eventPrefix = 'monacoworkbench';
+ 
+ export async function setupServerServices(connectionToken: ServerConnectionToken, args: ServerParsedArgs, REMOTE_DATA_FOLDER: string, disposables: DisposableStore) {
+ 	const githubEnvironment = readGithubEnvironmentOptions(process.env);
+-	if (githubEnvironment && !(args['agent-host-port'] || args['agent-host-path'])) {
+-		throw new Error('GitHub environment hosting requires an explicitly spawned agent host');
++	if (githubEnvironment) {
++		throw new Error('GitHub environment hosting is not supported');
+ 	}
+ 	const services = new ServiceCollection();
+ 	const socketServer = new SocketServer<RemoteAgentConnectionContext>();
+@@ -254,119 +254,11 @@ export async function setupServerService
+ 	}, process.exit);
+ 	services.set(IServerLifetimeService, serverLifetimeService);
+ 
+-	// Explicit endpoints are spawned; otherwise discover a shared host or lazily start a shareable TCP host.
+-
+-	const spawnPort = args['agent-host-port'];
+-	const spawnPath = args['agent-host-path'];
+-	const spawnAgentHost = !!(spawnPort || spawnPath);
+-	if (spawnAgentHost) {
+-		const agentHostStarter = instantiationService.createInstance(NodeAgentHostStarter);
+-		agentHostStarter.setWebSocketConfig({
+-			port: spawnPort,
+-			socketPath: spawnPath,
+-			host: args.host || 'localhost',
+-			connectionToken: connectionToken.type === ServerConnectionTokenType.Mandatory ? connectionToken.value : undefined,
+-		});
+-		const agentHostManager = disposables.add(instantiationService.createInstance(ServerAgentHostManager, agentHostStarter, {
+-			githubEnvironment,
+-			onGithubEnvironmentReady: environmentId => console.log(`__VSCODE_GITHUB_ENVIRONMENT_READY__:${environmentId}`),
+-			onRestartLimitReached: githubEnvironment ? () => process.exit(1) : undefined,
+-		}));
+-		if (githubEnvironment) {
+-			const shutdown = () => {
+-				void agentHostManager.shutdown().then(() => process.exit(0), error => {
+-					logService.error('GitHub environment shutdown failed', error);
+-					process.exit(1);
+-				});
+-			};
+-			process.stdin.once('end', shutdown);
+-			disposables.add(toDisposable(() => process.stdin.removeListener('end', shutdown)));
+-			process.stdin.resume();
+-			await agentHostManager.ensureStarted();
+-		}
+-
+-		// A runtime-assigned port is not known here, so only bridge dialable spawn endpoints.
+-		const spawnPortNumber = spawnPort ? parseInt(spawnPort, 10) : NaN;
+-		const hasUsableSpawnPort = Number.isFinite(spawnPortNumber) && spawnPortNumber > 0;
+-		const bridgePort = hasUsableSpawnPort ? spawnPort : undefined;
+-		const bridgeHost = args.host ?? 'localhost';
+-		if (bridgePort || spawnPath) {
+-			const agentHostBridge = disposables.add(new AgentHostChannel<RemoteAgentConnectionContext>(
+-				socketServer,
+-				{
+-					host: bridgeHost,
+-					port: bridgePort,
+-					socketPath: spawnPath,
+-					connectionToken: connectionToken.type === ServerConnectionTokenType.Mandatory ? connectionToken.value : undefined,
+-				},
+-				logService,
+-			));
+-			socketServer.registerChannel(AgentHostIpcChannels.RemoteProxy, agentHostBridge);
+-			logService.info(`[AgentHostChannel] Registered IPC channel '${AgentHostIpcChannels.RemoteProxy}' (upstream: ${spawnPath ?? `${bridgeHost}:${bridgePort}`})`);
+-		} else {
+-			socketServer.registerChannel(AgentHostIpcChannels.RemoteProxy, new UnavailableAgentHostChannel<RemoteAgentConnectionContext>());
+-			logService.info(`[AgentHostChannel] Registered unavailable IPC channel '${AgentHostIpcChannels.RemoteProxy}': no dialable spawned endpoint.`);
+-		}
+-	} else {
+-		try {
+-			const registryUserDataPath = getUserDataPath({ _: [] }, productService.nameShort);
+-			const host = '127.0.0.1';
+-			const connectionToken = generateUuid();
+-			let ownPort: Promise<string> | undefined;
+-			const agentHostStarter = instantiationService.createInstance(NodeAgentHostStarter);
+-			const agentHostManager = disposables.add(instantiationService.createInstance(
+-				ServerAgentHostManager,
+-				agentHostStarter,
+-				{ startMode: 'lazy' },
+-			));
+-			const environment = disposables.add(new ServerAgentHostEnvironment((env, debugEnv) => agentHostStarter.setEnvironment(env, debugEnv), logService));
+-			// Forwarding belongs to the management connection, not the upstream WebSocket that closes on a host crash.
+-			disposables.add(socketServer.onDidRemoveConnection(({ ctx }) => {
+-				void environment.remove(ctx).catch(error => logService.error('[AgentHostChannel] Failed to release disconnected renderer environment', error));
+-			}));
+-			const agentHostBridge = disposables.add(new AgentHostChannel<RemoteAgentConnectionContext>(
+-				socketServer,
+-				async (options, ctx) => {
+-					const sharedEndpoint = await readLocalAgentHostEndpoint(registryUserDataPath, productService.quality, options?.preferredAgentLocation, logService).catch(error => {
+-						logService.warn('[AgentHostChannel] Failed to read the agent host endpoint registry; starting our own agent host', error);
+-						return undefined;
+-					});
+-					// Our lazy host also publishes in the registry, using this server's unique connection token.
+-					if (sharedEndpoint && sharedEndpoint.connectionToken !== connectionToken) {
+-						await environment.remove(ctx);
+-						if (options?.env || options?.debugEnv) {
+-							logService.trace('[AgentHostChannel] Ignoring renderer environment overrides for a shared agent host');
+-						}
+-						return sharedEndpoint.endpoint.type === 'tcp'
+-							? { host: formatAgentHostUrlHost(sharedEndpoint.endpoint.host), port: String(sharedEndpoint.endpoint.port), connectionToken: sharedEndpoint.connectionToken }
+-							: { socketPath: sharedEndpoint.endpoint.path, connectionToken: sharedEndpoint.connectionToken };
+-					}
+-					ownPort ??= findFreePortFaster(10000 + Math.floor(Math.random() * 50000), 100, 5000, host).then(freePort => {
+-						if (!freePort) {
+-							ownPort = undefined;
+-							throw new Error('No free port available for the agent host');
+-						}
+-						const port = String(freePort);
+-						agentHostStarter.setWebSocketConfig({ host, port, connectionToken, registryUserDataPath });
+-						return port;
+-					});
+-					const port = await ownPort;
+-					if (!socketServer.connections.some(connection => connection.ctx === ctx)) {
+-						throw new CancellationError();
+-					}
+-					await environment.update(ctx, options);
+-					await agentHostManager.ensureStarted();
+-					return { host, port, connectionToken };
+-				},
+-				logService,
+-			));
+-			socketServer.registerChannel(AgentHostIpcChannels.RemoteProxy, agentHostBridge);
+-			logService.info(`[AgentHostChannel] Registered lazy IPC channel '${AgentHostIpcChannels.RemoteProxy}' with shared endpoint discovery`);
+-		} catch (error) {
+-			socketServer.registerChannel(AgentHostIpcChannels.RemoteProxy, new UnavailableAgentHostChannel<RemoteAgentConnectionContext>());
+-			logService.error(`[AgentHostChannel] Failed to register IPC channel '${AgentHostIpcChannels.RemoteProxy}'`, error);
+-		}
++	// Code Editor: the agent host is disabled. Never spawn it or open its listener; renderers get "unavailable" on connect.
++	if (args['agent-host-port'] || args['agent-host-path']) {
++		logService.warn('[AgentHostChannel] Ignoring --agent-host-port/--agent-host-path: the agent host is disabled.');
+ 	}
++	socketServer.registerChannel(AgentHostIpcChannels.RemoteProxy, new UnavailableAgentHostChannel<RemoteAgentConnectionContext>());
+ 
+ 	services.set(IAllowedMcpServersService, new SyncDescriptor(AllowedMcpServersService));
+ 	services.set(IMcpResourceScannerService, new SyncDescriptor(McpResourceScannerService));

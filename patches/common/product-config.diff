@@ -2,7 +2,9 @@ Apply Code Editor product.json configuration
 
 Renames product identifiers, clears built-in extensions, replaces
 GitHub Copilot chat agent config with Amazon Q, adds trusted domains,
-and adds excluded settings/action patterns for chat features.
+removes the voiceWsUrl voice/dictation backend, and adds excluded
+settings/action patterns for chat, voice, dictation and agent sessions
+features.
 
 @generated
 @generator: apply-product-config.sh
@@ -199,12 +201,11 @@ Index: code-editor-src/product.json
  		],
  		"microsoft": [
  			"vscode.github-authentication"
-@@ -246,5 +151,50 @@
+@@ -246,5 +151,57 @@
  		"GitHub.copilot-chat"
  	],
  	"sessionsWindowAllowedExtensions": [],
 -	"voiceWsUrl": "wss://falcon-caas.mai.microsoft.com/voice-code/api/v1/realtime/voice"
-+	"voiceWsUrl": "wss://falcon-caas.mai.microsoft.com/voice-code/api/v1/realtime/voice",
 +	"codeEditorVersion": "1.0.0",
 +	"linkProtectionTrustedDomains": [
 +		"https://docs.aws.amazon.com",
@@ -235,6 +236,9 @@ Index: code-editor-src/product.json
 +		"github.copilot",
 +		"terminal.integrated.chat.",
 +		"ai.",
++		"agents.voice.",
++		"dictation.",
++		"sessions.",
 +		"git.addAICoAuthor",
 +		"workbench.commandPalette.experimental.chat",
 +		"workbench.commandPalette.experimental.askChat",
@@ -243,6 +247,11 @@ Index: code-editor-src/product.json
 +	"excludedActionPatterns": [
 +		"workbench.action.chat.",
 +		"workbench.action.quickchat.",
++		"agentsVoice.",
++		"sessions.",
++		"workbench.action.editorDictation.",
++		"workbench.action.terminal.startVoice",
++		"workbench.action.terminal.stopVoice",
 +		"inlineChat.",
 +		"notebook.cell.chat.",
 +		"interactive.input.chat.",

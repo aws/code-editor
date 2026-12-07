@@ -10,6 +10,8 @@ common/heartbeat.diff
 common/installer.diff
 common/exclude-settings-by-pattern.diff
 common/disable-copilot-features.diff
+common/disable-agent-host.diff
+common/disable-voice-endpoints.diff
 common/remove-merge-editor-settings.diff
 common/exclude-actions-by-pattern.diff
 common/remove-vsda.diff
