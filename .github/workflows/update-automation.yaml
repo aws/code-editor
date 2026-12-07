@@ -200,18 +200,22 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y quilt libxml2-utils jq libx11-dev libxkbfile-dev
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: '22'
-          check-latest: true
-
       - name: Checkout code
         uses: actions/checkout@v6
         with:
           ref: ${{ needs.update-automation.outputs.staging-branch }}
           fetch-depth: 0
           submodules: true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: third-party-src/.nvmrc
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: third-party-src/package.json
           
       - name: Configure git
         run: |
@@ -233,11 +237,13 @@ jobs:
       - name: Build target
         env:
           TARGET: ${{ matrix.target }}
+          # Not frozen, also for the build/ and remote/ installs that postinstall runs
+          pnpm_config_frozen_lockfile: false
         run: |
           ./scripts/prepare-src.sh "$TARGET"
           
           cd code-editor-src
-          npm install
+          pnpm install
           cd ..
 
           ./scripts/build-artifacts.sh "$TARGET"
@@ -253,13 +259,9 @@ jobs:
           rm -rf "$OVERRIDE_PATH"
           mkdir -p "$OVERRIDE_PATH"
           
-          find code-editor-src -name "package-lock.json" -type f | while read -r file; do
+          find code-editor-src -name "pnpm-lock.yaml" -not -path "*/node_modules/*" -type f | while read -r file; do
             rel_path="${file#code-editor-src/}"
             third_party_file="third-party-src/$rel_path"
-            # Skip files in node_modules
-            if [[ "$rel_path" == node_modules/* ]]; then
-              continue
-            fi
             if [ ! -f "$third_party_file" ] || ! cmp -s "$file" "$third_party_file"; then
               dest_dir="$OVERRIDE_PATH/$(dirname "$rel_path")"
               mkdir -p "$dest_dir"
@@ -282,7 +284,7 @@ jobs:
         run: |
           git add package-lock-overrides/
           if ! git diff --staged --quiet; then
-            git commit -m "Update package-lock.json overrides for $TARGET"
+            git commit -m "Update pnpm-lock.yaml overrides for $TARGET"
             
             # Retry push with rebase until successful
             for i in {1..5}; do
@@ -412,7 +414,7 @@ jobs:
           Changes:
           - Updated third-party-src submodule to $LATEST_CODE_OSS_TAG
           - Rebased patches for all targets
-          - Updated package-lock.json overrides
+          - Updated pnpm-lock.yaml overrides
           - Updated OSS attribution
           
           ## Release Notes
