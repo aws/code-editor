@@ -1,0 +1,28 @@
+Keep one copy of an extension added locally and remotely
+
+Trusting a workspace enables the local (web) and the remote copy of a
+built-in extension in the same batch. Both were registered and each got a
+running location on its own, so extensions like TypeScript ran in the web
+worker from a server folder that has no browser bundle and failed to
+activate until reload. Keep only the copy the extension runs from, as the
+initial allocation does.
+Index: code-editor-src/src/vs/workbench/services/extensions/common/abstractExtensionService.ts
+===================================================================
+--- code-editor-src.orig/src/vs/workbench/services/extensions/common/abstractExtensionService.ts
++++ code-editor-src/src/vs/workbench/services/extensions/common/abstractExtensionService.ts
+@@ -308,6 +308,15 @@ export abstract class AbstractExtensionS
+ 				continue;
+ 			}
+ 
++			// The local and the remote copy can be added together (e.g. when trusting a workspace): keep only the copy it runs from
++			const isRemote = extensionDescription.extensionLocation.scheme === Schemas.vscodeRemote;
++			if (_toAdd.some(other => ExtensionIdentifier.equals(other.identifier.id, extensionDescription.identifier) && (other.location.scheme === Schemas.vscodeRemote) !== isRemote)) {
++				const extensionHostKind = this._extensionHostKindPicker.pickExtensionHostKind(extensionDescription.identifier, this._runningLocations.readExtensionKinds(extensionDescription), true, true, ExtensionRunningPreference.None);
++				if ((extensionHostKind === ExtensionHostKind.Remote) !== isRemote) {
++					continue;
++				}
++			}
++
+ 			toAdd.push(extensionDescription);
+ 		}
+ 
