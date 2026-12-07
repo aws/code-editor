@@ -8,10 +8,10 @@ progress. Change to ProgressLocation.Window which doesn't require a view.
  .../workbench/contrib/scm/browser/quickDiffModel.ts     | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
 
-Index: code-editor-src-we/src/vs/workbench/contrib/scm/browser/quickDiffModel.ts
+Index: code-editor-src/src/vs/workbench/contrib/scm/browser/quickDiffModel.ts
 ===================================================================
---- code-editor-src-we.orig/src/vs/workbench/contrib/scm/browser/quickDiffModel.ts
-+++ code-editor-src-we/src/vs/workbench/contrib/scm/browser/quickDiffModel.ts
+--- code-editor-src.orig/src/vs/workbench/contrib/scm/browser/quickDiffModel.ts
++++ code-editor-src/src/vs/workbench/contrib/scm/browser/quickDiffModel.ts
 @@ -254,8 +254,7 @@ export class QuickDiffModel extends Disp
  	}
  

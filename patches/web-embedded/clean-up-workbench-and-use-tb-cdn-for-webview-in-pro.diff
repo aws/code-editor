@@ -5,10 +5,10 @@ parameters (origin, function, vsCodeCdn, isDevo), falls back to fetching
 product.json when no DOM config element exists, and sets the webview
 endpoint to the CDN origin in non-devo environments.
 
-Index: code-editor-src-we/src/vs/code/browser/workbench/workbench.ts
+Index: code-editor-src/src/vs/code/browser/workbench/workbench.ts
 ===================================================================
---- code-editor-src-we.orig/src/vs/code/browser/workbench/workbench.ts
-+++ code-editor-src-we/src/vs/code/browser/workbench/workbench.ts
+--- code-editor-src.orig/src/vs/code/browser/workbench/workbench.ts
++++ code-editor-src/src/vs/code/browser/workbench/workbench.ts
 @@ -603,8 +603,13 @@ function readCookie(name: string): strin
  	return undefined;
  }

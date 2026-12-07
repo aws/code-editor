@@ -4,10 +4,10 @@ Ensures the resource URI is properly revived via URI.revive() in the
 ExplorerItem constructor, fixing issues where file tree items could not
 be opened due to malformed URI objects.
 
-Index: code-editor-src-we/src/vs/workbench/contrib/files/common/explorerModel.ts
+Index: code-editor-src/src/vs/workbench/contrib/files/common/explorerModel.ts
 ===================================================================
---- code-editor-src-we.orig/src/vs/workbench/contrib/files/common/explorerModel.ts
-+++ code-editor-src-we/src/vs/workbench/contrib/files/common/explorerModel.ts
+--- code-editor-src.orig/src/vs/workbench/contrib/files/common/explorerModel.ts
++++ code-editor-src/src/vs/workbench/contrib/files/common/explorerModel.ts
 @@ -93,6 +93,7 @@ export class ExplorerItem {
  
  	public nestedParent: ExplorerItem | undefined;
