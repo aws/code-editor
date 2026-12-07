@@ -4,10 +4,10 @@ Forces disableAutomaticTypingAcquisition for all server kinds and adds
 memfs:// to the allowed file system provider paths, enabling TypeScript
 IntelliSense to work with in-memory file systems.
 
-Index: code-editor-src-we/extensions/typescript-language-features/src/tsServer/spawner.ts
+Index: code-editor-src/extensions/typescript-language-features/src/tsServer/spawner.ts
 ===================================================================
---- code-editor-src-we.orig/extensions/typescript-language-features/src/tsServer/spawner.ts
-+++ code-editor-src-we/extensions/typescript-language-features/src/tsServer/spawner.ts
+--- code-editor-src.orig/extensions/typescript-language-features/src/tsServer/spawner.ts
++++ code-editor-src/extensions/typescript-language-features/src/tsServer/spawner.ts
 @@ -207,9 +207,9 @@ export class TypeScriptServerSpawner {
  
  		args.push('--useInferredProjectPerProjectRoot');
@@ -21,10 +21,10 @@ Index: code-editor-src-we/extensions/typescript-language-features/src/tsServer/s
  
  		if (kind === TsServerProcessKind.Semantic || kind === TsServerProcessKind.Main) {
  			args.push('--enableTelemetry');
-Index: code-editor-src-we/extensions/typescript-language-features/web/src/serverHost.ts
+Index: code-editor-src/extensions/typescript-language-features/web/src/serverHost.ts
 ===================================================================
---- code-editor-src-we.orig/extensions/typescript-language-features/web/src/serverHost.ts
-+++ code-editor-src-we/extensions/typescript-language-features/web/src/serverHost.ts
+--- code-editor-src.orig/extensions/typescript-language-features/web/src/serverHost.ts
++++ code-editor-src/extensions/typescript-language-features/web/src/serverHost.ts
 @@ -365,7 +365,9 @@ function createServerHost(
  			&& !path.startsWith('/vscode-global-typings/')
  			// Handle the case where a local folder has been opened in VS Code

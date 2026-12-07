@@ -2,10 +2,10 @@ Disable call hierarchy in references-view extension
 
 Removes call hierarchy functionality from the references-view extension
 for the web-embedded target.
-Index: code-editor-src-we/extensions/references-view/package.json
+Index: code-editor-src/extensions/references-view/package.json
 ===================================================================
---- code-editor-src-we.orig/extensions/references-view/package.json
-+++ code-editor-src-we/extensions/references-view/package.json
+--- code-editor-src.orig/extensions/references-view/package.json
++++ code-editor-src/extensions/references-view/package.json
 @@ -121,23 +121,6 @@
          "icon": "$(refresh)"
        },
@@ -59,10 +59,10 @@ Index: code-editor-src-we/extensions/references-view/package.json
            "command": "references-view.showSupertypes",
            "group": "navigation@1",
            "when": "view == references-view.tree && reference-list.hasResult && reference-list.source == typeHierarchy &&  references-view.typeHierarchyMode != supertypes"
-Index: code-editor-src-we/extensions/references-view/src/calls/index.ts
+Index: code-editor-src/extensions/references-view/src/calls/index.ts
 ===================================================================
---- code-editor-src-we.orig/extensions/references-view/src/calls/index.ts
-+++ code-editor-src-we/extensions/references-view/src/calls/index.ts
+--- code-editor-src.orig/extensions/references-view/src/calls/index.ts
++++ code-editor-src/extensions/references-view/src/calls/index.ts
 @@ -4,40 +4,11 @@
   *--------------------------------------------------------------------------------------------*/
  
@@ -138,10 +138,10 @@ Index: code-editor-src-we/extensions/references-view/src/calls/index.ts
 -		this._mem.update(RichCallsDirection._key, value);
 -	}
 -}
-Index: code-editor-src-we/extensions/references-view/src/extension.ts
+Index: code-editor-src/extensions/references-view/src/extension.ts
 ===================================================================
---- code-editor-src-we.orig/extensions/references-view/src/extension.ts
-+++ code-editor-src-we/extensions/references-view/src/extension.ts
+--- code-editor-src.orig/extensions/references-view/src/extension.ts
++++ code-editor-src/extensions/references-view/src/extension.ts
 @@ -4,7 +4,6 @@
   *--------------------------------------------------------------------------------------------*/
  

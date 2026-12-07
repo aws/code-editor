@@ -4,10 +4,10 @@ Adds an in-memory cache for the result of readCustomBuiltinExtensions()
 in the web extensions scanner service, preventing redundant network
 requests on every call to scanUserExtensions.
 
-Index: code-editor-src-we/src/vs/workbench/services/extensionManagement/browser/webExtensionsScannerService.ts
+Index: code-editor-src/src/vs/workbench/services/extensionManagement/browser/webExtensionsScannerService.ts
 ===================================================================
---- code-editor-src-we.orig/src/vs/workbench/services/extensionManagement/browser/webExtensionsScannerService.ts
-+++ code-editor-src-we/src/vs/workbench/services/extensionManagement/browser/webExtensionsScannerService.ts
+--- code-editor-src.orig/src/vs/workbench/services/extensionManagement/browser/webExtensionsScannerService.ts
++++ code-editor-src/src/vs/workbench/services/extensionManagement/browser/webExtensionsScannerService.ts
 @@ -100,6 +100,7 @@ export class WebExtensionsScannerService
  	private readonly systemExtensionsCacheResource: URI | undefined = undefined;
  	private readonly customBuiltinExtensionsCacheResource: URI | undefined = undefined;

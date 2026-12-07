@@ -11,10 +11,10 @@ The stub keeps:
 - registerViewContainer — extensions contribute debug views here
 - registerColors — debug color tokens used by themes
 
-Index: code-editor-src-we/src/vs/workbench/contrib/debug/browser/debug-stub.contribution.ts
+Index: code-editor-src/src/vs/workbench/contrib/debug/browser/debug-stub.contribution.ts
 ===================================================================
 --- /dev/null
-+++ code-editor-src-we/src/vs/workbench/contrib/debug/browser/debug-stub.contribution.ts
++++ code-editor-src/src/vs/workbench/contrib/debug/browser/debug-stub.contribution.ts
 @@ -0,0 +1,31 @@
 +/*---------------------------------------------------------------------------------------------
 + *  Copyright (c) Microsoft Corporation. All rights reserved.
@@ -47,10 +47,10 @@ Index: code-editor-src-we/src/vs/workbench/contrib/debug/browser/debug-stub.cont
 +	hideIfEmpty: true,
 +	order: 3,
 +}, ViewContainerLocation.Sidebar);
-Index: code-editor-src-we/src/vs/workbench/workbench.common.main.ts
+Index: code-editor-src/src/vs/workbench/workbench.common.main.ts
 ===================================================================
---- code-editor-src-we.orig/src/vs/workbench/workbench.common.main.ts
-+++ code-editor-src-we/src/vs/workbench/workbench.common.main.ts
+--- code-editor-src.orig/src/vs/workbench/workbench.common.main.ts
++++ code-editor-src/src/vs/workbench/workbench.common.main.ts
 @@ -304,7 +304,7 @@ import './contrib/scm/browser/quickDiff.
  import './contrib/scm/browser/scm.service.contribution.js';
  
