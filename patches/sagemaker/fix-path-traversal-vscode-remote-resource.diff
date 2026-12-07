@@ -2,7 +2,7 @@ Index: code-editor-src/src/vs/server/node/remoteExtensionHostAgentServer.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/server/node/remoteExtensionHostAgentServer.ts
 +++ code-editor-src/src/vs/server/node/remoteExtensionHostAgentServer.ts
-@@ -17,7 +17,7 @@ import { isSigPipeError, onUnexpectedErr
+@@ -16,7 +16,7 @@ import { isSigPipeError, onUnexpectedErr
  import { isEqualOrParent } from '../../base/common/extpath.js';
  import { Disposable, DisposableMap, DisposableStore } from '../../base/common/lifecycle.js';
  import { connectionTokenQueryName, FileAccess, getServerProductSegment, Schemas } from '../../base/common/network.js';
@@ -11,7 +11,7 @@ Index: code-editor-src/src/vs/server/node/remoteExtensionHostAgentServer.ts
  import * as perf from '../../base/common/performance.js';
  import * as platform from '../../base/common/platform.js';
  import { createRegExp, escapeRegExpCharacters } from '../../base/common/strings.js';
-@@ -189,6 +189,32 @@ class RemoteExtensionHostAgentServer ext
+@@ -208,6 +208,32 @@ class RemoteExtensionHostAgentServer ext
  				return serveError(req, res, 400, `Bad request.`);
  			}
  
@@ -41,6 +41,6 @@ Index: code-editor-src/src/vs/server/node/remoteExtensionHostAgentServer.ts
 +			}
 +			filePath = realFilePath;
 +
- 			const responseHeaders: Record<string, string> = Object.create(null);
+ 			const requestOrigin = req.headers['origin'];
+ 			const responseHeaders = getRemoteResourceResponseHeaders(requestOrigin, origin => this._webEndpointOriginChecker.matches(origin));
  			if (this._environmentService.isBuilt) {
- 				if (isEqualOrParent(filePath, this._environmentService.builtinExtensionsPath, !platform.isLinux)

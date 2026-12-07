@@ -204,7 +204,7 @@ Index: code-editor-src/build/gulpfile.extensions.ts
 ===================================================================
 --- code-editor-src.orig/build/gulpfile.extensions.ts
 +++ code-editor-src/build/gulpfile.extensions.ts
-@@ -88,6 +88,7 @@ const compilations = [
+@@ -77,6 +77,7 @@ const compilations = [
  	'extensions/simple-browser/tsconfig.json',
  	'extensions/sagemaker-extension/tsconfig.json',
  	'extensions/sagemaker-idle-extension/tsconfig.json',
@@ -216,11 +216,11 @@ Index: code-editor-src/build/npm/dirs.ts
 ===================================================================
 --- code-editor-src.orig/build/npm/dirs.ts
 +++ code-editor-src/build/npm/dirs.ts
-@@ -45,6 +45,7 @@ export const dirs = [
+@@ -52,6 +52,7 @@ export const workspaceMembers = [
  	'extensions/references-view',
  	'extensions/sagemaker-extension',
  	'extensions/sagemaker-idle-extension',
 +	'extensions/sagemaker-terminal-crash-mitigation',
  	'extensions/search-result',
  	'extensions/simple-browser',
- 	'extensions/tunnel-forwarding',
+ 	'extensions/terminal-suggest',

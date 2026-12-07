@@ -695,7 +695,7 @@ Index: code-editor-src/build/gulpfile.extensions.ts
 ===================================================================
 --- code-editor-src.orig/build/gulpfile.extensions.ts
 +++ code-editor-src/build/gulpfile.extensions.ts
-@@ -91,6 +91,7 @@ const compilations = [
+@@ -80,6 +80,7 @@ const compilations = [
  	'extensions/sagemaker-terminal-crash-mitigation/tsconfig.json',
  	'extensions/sagemaker-open-notebook-extension/tsconfig.json',
  	'extensions/sagemaker-ui-dark-theme/tsconfig.json',
@@ -707,11 +707,23 @@ Index: code-editor-src/build/npm/dirs.ts
 ===================================================================
 --- code-editor-src.orig/build/npm/dirs.ts
 +++ code-editor-src/build/npm/dirs.ts
-@@ -48,6 +48,7 @@ export const dirs = [
+@@ -55,6 +55,7 @@ export const workspaceMembers = [
  	'extensions/sagemaker-terminal-crash-mitigation',
  	'extensions/sagemaker-open-notebook-extension',
  	'extensions/sagemaker-ui-dark-theme',
 +	'extensions/post-startup-notifications',
  	'extensions/search-result',
  	'extensions/simple-browser',
- 	'extensions/tunnel-forwarding',
+ 	'extensions/terminal-suggest',
+Index: code-editor-src/pnpm-workspace.yaml
+===================================================================
+--- code-editor-src.orig/pnpm-workspace.yaml
++++ code-editor-src/pnpm-workspace.yaml
+@@ -33,6 +33,7 @@ packages:
+   - extensions/npm
+   - extensions/pdf-preview
+   - extensions/php-language-features
++  - extensions/post-startup-notifications
+   - extensions/references-view
+   - extensions/search-result
+   - extensions/simple-browser
