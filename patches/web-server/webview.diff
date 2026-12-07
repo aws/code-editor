@@ -44,7 +44,7 @@ Index: code-editor-src/src/vs/workbench/services/environment/browser/environment
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/services/environment/browser/environmentService.ts
 +++ code-editor-src/src/vs/workbench/services/environment/browser/environmentService.ts
-@@ -230,7 +230,7 @@ export class BrowserWorkbenchEnvironment
+@@ -246,7 +246,7 @@ export class BrowserWorkbenchEnvironment
  
  	@memoize
  	get webviewExternalEndpoint(): string {
@@ -57,7 +57,7 @@ Index: code-editor-src/src/vs/server/node/webClientServer.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/server/node/webClientServer.ts
 +++ code-editor-src/src/vs/server/node/webClientServer.ts
-@@ -384,6 +384,7 @@ export class WebClientServer {
+@@ -443,6 +443,7 @@ export class WebClientServer {
  		const workbenchWebConfiguration = {
  			remoteAuthority,
  			userDataPath: this._environmentService.userDataPath,
@@ -69,7 +69,7 @@ Index: code-editor-src/src/vs/workbench/contrib/webview/browser/pre/index.html
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/contrib/webview/browser/pre/index.html
 +++ code-editor-src/src/vs/workbench/contrib/webview/browser/pre/index.html
-@@ -332,6 +332,12 @@
+@@ -351,6 +351,12 @@
  
  				const hostname = location.hostname;
  
@@ -82,24 +82,3 @@ Index: code-editor-src/src/vs/workbench/contrib/webview/browser/pre/index.html
  				if (!crypto.subtle) {
  					// cannot validate, not running in a secure context
  					throw new Error(`'crypto.subtle' is not available so webviews will not work. This is likely because the editor is not running in a secure context (https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts).`);
-Index: code-editor-src/src/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html
-===================================================================
---- code-editor-src.orig/src/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html
-+++ code-editor-src/src/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html
-@@ -15,7 +15,7 @@
- 	// DO NOT CHANGE the name of the worker without also updating js-debug, as that
- 	// is used to filter targets to attach to (e.g. #232544)
- 	const name = searchParams.get('debugged') ? 'DebugExtensionHostWorker' : 'ExtensionHostWorker';
--	const parentOrigin = searchParams.get('parentOrigin') || window.origin;
-+	let parentOrigin = window.origin;
- 	const salt = searchParams.get('salt');
-
- 	(async function () {
-@@ -25,6 +25,8 @@
- 			return start();
- 		}
-+
-+		parentOrigin = searchParams.get('parentOrigin') || window.origin;
- 		if (!crypto.subtle) {
- 			// cannot validate, not running in a secure context
- 			return sendError(new Error(`Cannot validate in current context!`));
