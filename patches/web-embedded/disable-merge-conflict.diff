@@ -2,12 +2,12 @@ Disable merge conflict extension and merge editor commands
 
 Disables the merge-conflict extension commands and merge editor UI
 contributions for the web-embedded target.
-Index: code-editor-src/extensions/merge-conflict/package.json
+Index: code-editor-src-we/extensions/merge-conflict/package.json
 ===================================================================
---- code-editor-src.orig/extensions/merge-conflict/package.json
-+++ code-editor-src/extensions/merge-conflict/package.json
+--- code-editor-src-we.orig/extensions/merge-conflict/package.json
++++ code-editor-src-we/extensions/merge-conflict/package.json
 @@ -35,80 +35,6 @@
-     "watch-typecheck-web": "tsgo --project ./tsconfig.json --noEmit --watch"
+     "watch-typecheck-web": "node ../../node_modules/@typescript/native/lib/tsc.js --project ./tsconfig.json --noEmit --watch"
    },
    "contributes": {
 -    "commands": [
@@ -87,10 +87,10 @@ Index: code-editor-src/extensions/merge-conflict/package.json
      "menus": {
        "scm/resourceState/context": [
          {
-Index: code-editor-src/extensions/merge-conflict/src/commandHandler.ts
+Index: code-editor-src-we/extensions/merge-conflict/src/commandHandler.ts
 ===================================================================
---- code-editor-src.orig/extensions/merge-conflict/src/commandHandler.ts
-+++ code-editor-src/extensions/merge-conflict/src/commandHandler.ts
+--- code-editor-src-we.orig/extensions/merge-conflict/src/commandHandler.ts
++++ code-editor-src-we/extensions/merge-conflict/src/commandHandler.ts
 @@ -6,15 +6,6 @@ import * as vscode from 'vscode';
  import * as interfaces from './interfaces';
  import ContentProvider from './contentProvider';
@@ -379,10 +379,10 @@ Index: code-editor-src/extensions/merge-conflict/src/commandHandler.ts
 -		};
 -	}
  }
-Index: code-editor-src/src/vs/workbench/contrib/mergeEditor/browser/commands/commands.ts
+Index: code-editor-src-we/src/vs/workbench/contrib/mergeEditor/browser/commands/commands.ts
 ===================================================================
---- code-editor-src.orig/src/vs/workbench/contrib/mergeEditor/browser/commands/commands.ts
-+++ code-editor-src/src/vs/workbench/contrib/mergeEditor/browser/commands/commands.ts
+--- code-editor-src-we.orig/src/vs/workbench/contrib/mergeEditor/browser/commands/commands.ts
++++ code-editor-src-we/src/vs/workbench/contrib/mergeEditor/browser/commands/commands.ts
 @@ -14,7 +14,6 @@ import { IDialogService } from '../../..
  import { ITextEditorOptions } from '../../../../../platform/editor/common/editor.js';
  import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
@@ -412,10 +412,10 @@ Index: code-editor-src/src/vs/workbench/contrib/mergeEditor/browser/commands/com
  export class AcceptAllCombination extends MergeEditorAction2 {
  	constructor() {
  		super({
-Index: code-editor-src/src/vs/workbench/contrib/mergeEditor/browser/commands/devCommands.ts
+Index: code-editor-src-we/src/vs/workbench/contrib/mergeEditor/browser/commands/devCommands.ts
 ===================================================================
---- code-editor-src.orig/src/vs/workbench/contrib/mergeEditor/browser/commands/devCommands.ts
-+++ code-editor-src/src/vs/workbench/contrib/mergeEditor/browser/commands/devCommands.ts
+--- code-editor-src-we.orig/src/vs/workbench/contrib/mergeEditor/browser/commands/devCommands.ts
++++ code-editor-src-we/src/vs/workbench/contrib/mergeEditor/browser/commands/devCommands.ts
 @@ -139,7 +139,7 @@ export class MergeEditorLoadContentsFrom
  			category: MERGE_EDITOR_CATEGORY,
  			title: localize2('merge.dev.loadContentsFromFolder', "Load Merge Editor State from Folder"),
@@ -425,10 +425,10 @@ Index: code-editor-src/src/vs/workbench/contrib/mergeEditor/browser/commands/dev
  		});
  	}
  
-Index: code-editor-src/src/vs/workbench/contrib/mergeEditor/browser/mergeEditor.contribution.ts
+Index: code-editor-src-we/src/vs/workbench/contrib/mergeEditor/browser/mergeEditor.contribution.ts
 ===================================================================
---- code-editor-src.orig/src/vs/workbench/contrib/mergeEditor/browser/mergeEditor.contribution.ts
-+++ code-editor-src/src/vs/workbench/contrib/mergeEditor/browser/mergeEditor.contribution.ts
+--- code-editor-src-we.orig/src/vs/workbench/contrib/mergeEditor/browser/mergeEditor.contribution.ts
++++ code-editor-src-we/src/vs/workbench/contrib/mergeEditor/browser/mergeEditor.contribution.ts
 @@ -15,7 +15,7 @@ import {
  	AcceptAllInput1, AcceptAllInput2, AcceptMerge, CompareInput1WithBaseCommand,
  	CompareInput2WithBaseCommand, GoToNextUnhandledConflict, GoToPreviousUnhandledConflict, OpenBaseFile, OpenMergeEditor,
@@ -438,7 +438,7 @@ Index: code-editor-src/src/vs/workbench/contrib/mergeEditor/browser/mergeEditor.
  	AcceptAllCombination, ToggleBetweenInputs
  } from './commands/commands.js';
  import { MergeEditorCopyContentsToJSON, MergeEditorLoadContentsFromFolder, MergeEditorSaveContentsToFolder } from './commands/devCommands.js';
-@@ -86,7 +86,6 @@ registerAction2(AcceptAllInput2);
+@@ -88,7 +88,6 @@ registerAction2(AcceptAllInput2);
  registerAction2(ResetToBaseAndAutoMergeCommand);
  
  registerAction2(AcceptMerge);
