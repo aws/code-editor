@@ -7,7 +7,7 @@ Index: code-editor-src/src/vs/workbench/browser/parts/globalCompositeBar.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/browser/parts/globalCompositeBar.ts
 +++ code-editor-src/src/vs/workbench/browser/parts/globalCompositeBar.ts
-@@ -132,7 +132,7 @@ export class GlobalCompositeBar extends
+@@ -143,7 +143,7 @@ export class GlobalCompositeBar extends
  	}
  
  	getContextMenuActions(): IAction[] {
@@ -16,7 +16,7 @@ Index: code-editor-src/src/vs/workbench/browser/parts/globalCompositeBar.ts
  	}
  
  	private toggleAccountsActivity() {
-@@ -147,7 +147,7 @@ export class GlobalCompositeBar extends
+@@ -160,7 +160,7 @@ export class GlobalCompositeBar extends
  	}
  
  	private get accountsVisibilityPreference(): boolean {
