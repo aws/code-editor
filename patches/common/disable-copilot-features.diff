@@ -7,7 +7,8 @@ Removes the built-in Copilot extension from the build pipeline entirely:
 - Removes copilot-related npm scripts (compile-copilot, watch-copilot, copilot:setup, etc.)
 
 Also: inlines IExperimentationFilterProvider to remove tas-client dependency,
-disables Copilot extension version tracking, and forces chat entitlement to hidden.
+disables Copilot extension version tracking, forces chat entitlement to hidden,
+and hides the secondary side bar by default (it only held the chat view).
 
 Index: code-editor-src/src/vs/workbench/contrib/chat/browser/chatParticipant.contribution.ts
 ===================================================================
@@ -258,3 +259,16 @@ Index: code-editor-src/pnpm-workspace.yaml
    - extensions/css-language-features
    - extensions/css-language-features/server
    - extensions/debug-auto-launch
+Index: code-editor-src/src/vs/workbench/browser/workbench.contribution.ts
+===================================================================
+--- code-editor-src.orig/src/vs/workbench/browser/workbench.contribution.ts
++++ code-editor-src/src/vs/workbench/browser/workbench.contribution.ts
+@@ -640,7 +640,7 @@ const registry = Registry.as<IConfigurat
+ 			'workbench.secondarySideBar.defaultVisibility': {
+ 				'type': 'string',
+ 				'enum': ['hidden', 'visibleInWorkspace', 'visible', 'maximizedInWorkspace', 'maximized'],
+-				'default': 'visibleInWorkspace',
++				'default': 'hidden',
+ 				'description': localize('secondarySideBarDefaultVisibility', "Controls the default visibility of the secondary side bar in workspaces or empty windows that are opened for the first time. Can be overridden by the agent sessions startup editor setting."),
+ 				'enumDescriptions': [
+ 					localize('workbench.secondarySideBar.defaultVisibility.hidden', "The secondary side bar is hidden by default."),
