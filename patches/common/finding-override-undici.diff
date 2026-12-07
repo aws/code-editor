@@ -8,7 +8,7 @@ Index: code-editor-src/package.json
 ===================================================================
 --- code-editor-src.orig/package.json
 +++ code-editor-src/package.json
-@@ -165,7 +165,7 @@
+@@ -164,7 +164,7 @@
      "ssh2": "^1.16.0",
      "tar": "^7.5.20",
      "tas-client": "0.4.6",
@@ -21,7 +21,7 @@ Index: code-editor-src/pnpm-workspace.yaml
 ===================================================================
 --- code-editor-src.orig/pnpm-workspace.yaml
 +++ code-editor-src/pnpm-workspace.yaml
-@@ -145,6 +145,7 @@ overrides:
+@@ -143,6 +143,7 @@ overrides:
    # pdf.js needs a native canvas only in Node.js; the PDF preview runs it in a webview
    'pdfjs-dist>@napi-rs/canvas': '-'
    uuid: ^14.0.0

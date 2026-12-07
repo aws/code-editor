@@ -109,7 +109,15 @@ Index: code-editor-src/src/vs/workbench/browser/workbench.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/browser/workbench.ts
 +++ code-editor-src/src/vs/workbench/browser/workbench.ts
-@@ -165,6 +165,8 @@ export class Workbench extends Layout {
+@@ -32,6 +32,7 @@ import { setARIAContainer } from '../../
+ import { FontMeasurements } from '../../editor/browser/config/fontMeasurements.js';
+ import { createBareFontInfoFromRawSettings } from '../../editor/common/config/fontInfoFromSettings.js';
+ import { createUnexpectedErrorHandler, ILogService } from '../../platform/log/common/log.js';
++import { toErrorMessage } from '../../base/common/errorMessage.js';
+ import { WorkbenchContextKeysHandler } from './contextkeys.js';
+ import { coalesce } from '../../base/common/arrays.js';
+ import { InstantiationService } from '../../platform/instantiation/common/instantiationService.js';
+@@ -165,6 +166,8 @@ export class Workbench extends Layout {
  		} catch (error) {
  			onUnexpectedError(error);
  
