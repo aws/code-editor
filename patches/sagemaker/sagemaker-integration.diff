@@ -75,15 +75,15 @@ Index: code-editor-src/src/vs/workbench/browser/web.main.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/browser/web.main.ts
 +++ code-editor-src/src/vs/workbench/browser/web.main.ts
-@@ -99,6 +99,7 @@ import { INotificationService, Severity
- import { IDefaultAccountService } from '../../platform/defaultAccount/common/defaultAccount.js';
+@@ -103,6 +103,7 @@ import { IDefaultAccountService } from '
  import { DefaultAccountService } from '../services/accounts/browser/defaultAccount.js';
  import { AccountPolicyService, IAccountPolicyGateService } from '../services/policies/common/accountPolicyService.js';
+ import { NullAgentsModeService } from '../services/agentsMode/common/agentsMode.js';
 +import { SagemakerServerClient } from '../../workbench/browser/client.js';
  
  export interface IBrowserMainWorkbench {
  	startup(): IInstantiationService;
-@@ -140,6 +141,9 @@ export class BrowserMain extends Disposa
+@@ -144,6 +145,9 @@ export class BrowserMain extends Disposa
  		// Startup
  		const instantiationService = workbench.startup();
  
@@ -97,7 +97,7 @@ Index: code-editor-src/src/vs/platform/product/common/product.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/platform/product/common/product.ts
 +++ code-editor-src/src/vs/platform/product/common/product.ts
-@@ -70,10 +70,12 @@ else {
+@@ -86,10 +86,12 @@ else {
  	if (Object.keys(product).length === 0) {
  		Object.assign(product, {
  			version: '1.104.0-dev',

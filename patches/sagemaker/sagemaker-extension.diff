@@ -143,7 +143,7 @@ Index: code-editor-src/extensions/sagemaker-extension/src/extension.ts
 +    const showNotificationEnabled = extensionConfig.get('notification.extensionAutoUpdateDisabled', true);
 +
 +    // Only show notification, if auto update is disabled, and customer hasn't opt-out the notification
-+    if (showNotificationEnabled && autoUpdateEnabled == false) {
++    if (showNotificationEnabled && (autoUpdateEnabled === false || autoUpdateEnabled === 'off')) {
 +        const enableAutoUpdate = 'Enable Auto Update Extensions';
 +        const doNotShowAgain = 'Do not show again';
 +        vscode.window.showInformationMessage(
@@ -419,7 +419,7 @@ Index: code-editor-src/build/gulpfile.extensions.ts
 ===================================================================
 --- code-editor-src.orig/build/gulpfile.extensions.ts
 +++ code-editor-src/build/gulpfile.extensions.ts
-@@ -86,6 +86,7 @@ const compilations = [
+@@ -75,6 +75,7 @@ const compilations = [
  	'extensions/references-view/tsconfig.json',
  	'extensions/search-result/tsconfig.json',
  	'extensions/simple-browser/tsconfig.json',
@@ -431,11 +431,11 @@ Index: code-editor-src/build/npm/dirs.ts
 ===================================================================
 --- code-editor-src.orig/build/npm/dirs.ts
 +++ code-editor-src/build/npm/dirs.ts
-@@ -43,6 +43,7 @@ export const dirs = [
- 	'extensions/npm',
+@@ -50,6 +50,7 @@ export const workspaceMembers = [
+ 	'extensions/pdf-preview',
  	'extensions/php-language-features',
  	'extensions/references-view',
 +	'extensions/sagemaker-extension',
  	'extensions/search-result',
  	'extensions/simple-browser',
- 	'extensions/tunnel-forwarding',
+ 	'extensions/terminal-suggest',

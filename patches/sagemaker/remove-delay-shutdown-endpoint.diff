@@ -9,7 +9,7 @@ Index: code-editor-src/src/vs/server/node/remoteExtensionHostAgentServer.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/server/node/remoteExtensionHostAgentServer.ts
 +++ code-editor-src/src/vs/server/node/remoteExtensionHostAgentServer.ts
-@@ -155,13 +155,6 @@ class RemoteExtensionHostAgentServer ext
+@@ -168,13 +168,6 @@ class RemoteExtensionHostAgentServer ext
  			return void res.end(this._productService.commit || '');
  		}
  
@@ -20,6 +20,6 @@ Index: code-editor-src/src/vs/server/node/remoteExtensionHostAgentServer.ts
 -			return void res.end('OK');
 -		}
 -
- 		if (!httpRequestHasValidConnectionToken(this._connectionToken, req, parsedUrl)) {
+ 		if (!httpRequestHasValidConnectionToken(this._connectionToken, req, parsedUrl.searchParams)) {
  			// invalid connection token
  			return serveError(req, res, 403, `Forbidden.`);

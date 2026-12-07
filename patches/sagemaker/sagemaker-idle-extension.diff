@@ -171,10 +171,10 @@ Index: code-editor-src/src/vs/server/node/webClientServer.ts
 +import * as fs from 'fs';
 +import * as http from 'http';
 +import * as path from 'path';
- import * as url from 'url';
  import * as cookie from 'cookie';
  import * as crypto from 'crypto';
-@@ -110,11 +112,45 @@ export async function serveFile(filePath
+ import { isEqualOrParent } from '../../base/common/extpath.js';
+@@ -109,6 +111,7 @@ export async function serveFile(filePath
  	}
  }
  
@@ -182,8 +182,10 @@ Index: code-editor-src/src/vs/server/node/webClientServer.ts
  const APP_ROOT = dirname(FileAccess.asFileUri('').fsPath);
  
  const STATIC_PATH = `/static`;
+@@ -116,6 +119,39 @@ const MANIFEST_PATH = `/resources/server
  const CALLBACK_PATH = `/callback`;
  const WEB_EXTENSION_PATH = `/web-extension-resource`;
+ const webWorkerExtensionHostIframeScriptSHA = 'sha256-daEgfo2VIXpx2Np71KqCCbkeQwv+68vPrx54XRcbdcs=';
 +const IDLE_EXTENSION_PATH = `/api/idle`;
 +
 +/**
@@ -218,9 +220,9 @@ Index: code-editor-src/src/vs/server/node/webClientServer.ts
 +	}
 +}
  
- export class WebClientServer {
- 
-@@ -152,6 +188,9 @@ export class WebClientServer {
+ /**
+  * Substitutes the `{{...}}` placeholders of a workbench template. Placeholders must only ever
+@@ -202,6 +238,9 @@ export class WebClientServer {
  				// callback support
  				return this._handleCallback(res);
  			}
@@ -230,7 +232,7 @@ Index: code-editor-src/src/vs/server/node/webClientServer.ts
  			if (pathname.startsWith(WEB_EXTENSION_PATH) && pathname.charCodeAt(WEB_EXTENSION_PATH.length) === CharCode.Slash) {
  				// extension resource support
  				return this._handleWebExtensionResource(req, res, pathname.substring(WEB_EXTENSION_PATH.length));
-@@ -525,6 +564,33 @@ export class WebClientServer {
+@@ -592,6 +631,33 @@ export class WebClientServer {
  		});
  		return void res.end(data);
  	}
@@ -268,7 +270,7 @@ Index: code-editor-src/build/gulpfile.extensions.ts
 ===================================================================
 --- code-editor-src.orig/build/gulpfile.extensions.ts
 +++ code-editor-src/build/gulpfile.extensions.ts
-@@ -87,6 +87,7 @@ const compilations = [
+@@ -76,6 +76,7 @@ const compilations = [
  	'extensions/search-result/tsconfig.json',
  	'extensions/simple-browser/tsconfig.json',
  	'extensions/sagemaker-extension/tsconfig.json',
@@ -280,11 +282,11 @@ Index: code-editor-src/build/npm/dirs.ts
 ===================================================================
 --- code-editor-src.orig/build/npm/dirs.ts
 +++ code-editor-src/build/npm/dirs.ts
-@@ -44,6 +44,7 @@ export const dirs = [
+@@ -51,6 +51,7 @@ export const workspaceMembers = [
  	'extensions/php-language-features',
  	'extensions/references-view',
  	'extensions/sagemaker-extension',
 +	'extensions/sagemaker-idle-extension',
  	'extensions/search-result',
  	'extensions/simple-browser',
- 	'extensions/tunnel-forwarding',
+ 	'extensions/terminal-suggest',

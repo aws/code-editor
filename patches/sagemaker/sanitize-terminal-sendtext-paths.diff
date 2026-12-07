@@ -11,7 +11,7 @@ Index: code-editor-src/src/vs/workbench/contrib/terminal/browser/terminalInstanc
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/contrib/terminal/browser/terminalInstance.ts
 +++ code-editor-src/src/vs/workbench/contrib/terminal/browser/terminalInstance.ts
-@@ -10,7 +10,7 @@ import * as dom from '../../../../base/b
+@@ -11,7 +11,7 @@ import * as dom from '../../../../base/b
  import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
  import { Orientation } from '../../../../base/browser/ui/sash/sash.js';
  import { DomScrollableElement } from '../../../../base/browser/ui/scrollbar/scrollableElement.js';
@@ -20,16 +20,16 @@ Index: code-editor-src/src/vs/workbench/contrib/terminal/browser/terminalInstanc
  import { Codicon } from '../../../../base/common/codicons.js';
  import { debounce } from '../../../../base/common/decorators.js';
  import { BugIndicatingError, onUnexpectedError } from '../../../../base/common/errors.js';
-@@ -48,6 +48,8 @@ import { IEnvironmentVariableCollection,
+@@ -49,6 +49,8 @@ import { IEnvironmentVariableCollection,
  import { deserializeEnvironmentVariableCollections } from '../../../../platform/terminal/common/environmentVariableShared.js';
- import { GeneralShellType, IProcessDataEvent, IProcessPropertyMap, IReconnectionProperties, IShellLaunchConfig, ITerminalDimensionsOverride, ITerminalLaunchError, ITerminalLogService, PosixShellType, ProcessPropertyType, ShellIntegrationStatus, TerminalExitReason, TerminalIcon, TerminalLocation, TerminalSettingId, TerminalShellType, TitleEventSource, WindowsShellType, type ShellIntegrationInjectionFailureReason } from '../../../../platform/terminal/common/terminal.js';
+ import { GeneralShellType, IProcessDataEvent, IProcessPropertyMap, IReconnectionProperties, IShellLaunchConfig, ITerminalDimensionsOverride, ITerminalLaunchError, ITerminalLogService, PosixShellType, ProcessPropertyType, remoteResolverTerminal, ShellIntegrationStatus, TerminalExitReason, TerminalIcon, TerminalLocation, TerminalSettingId, TerminalShellType, TitleEventSource, WindowsShellType, type ShellIntegrationInjectionFailureReason } from '../../../../platform/terminal/common/terminal.js';
  import { formatMessageForTerminal } from '../../../../platform/terminal/common/terminalStrings.js';
 +import { findUnsafeFileNameInCommand } from '../../../../platform/terminal/common/unsafeFileNames.js';
 +import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
  import { editorBackground } from '../../../../platform/theme/common/colorRegistry.js';
  import { getIconRegistry } from '../../../../platform/theme/common/iconRegistry.js';
  import { IColorTheme, IThemeService } from '../../../../platform/theme/common/themeService.js';
-@@ -181,6 +183,7 @@ export class TerminalInstance extends Di
+@@ -184,6 +186,7 @@ export class TerminalInstance extends Di
  	private _fixedRows: number | undefined;
  	private _cwd: string | undefined = undefined;
  	private _initialCwd: string | undefined = undefined;
@@ -37,7 +37,7 @@ Index: code-editor-src/src/vs/workbench/contrib/terminal/browser/terminalInstanc
  	private _injectedArgs: string[] | undefined = undefined;
  	private _layoutSettingsChanged: boolean = true;
  	private _dimensionsOverride: ITerminalDimensionsOverride | undefined;
-@@ -404,6 +407,7 @@ export class TerminalInstance extends Di
+@@ -417,6 +420,7 @@ export class TerminalInstance extends Di
  		@ICommandService private readonly _commandService: ICommandService,
  		@IAccessibilitySignalService private readonly _accessibilitySignalService: IAccessibilitySignalService,
  		@IViewDescriptorService private readonly _viewDescriptorService: IViewDescriptorService,
@@ -45,7 +45,7 @@ Index: code-editor-src/src/vs/workbench/contrib/terminal/browser/terminalInstanc
  	) {
  		super();
  
-@@ -1356,6 +1360,45 @@ export class TerminalInstance extends Di
+@@ -1417,6 +1421,45 @@ export class TerminalInstance extends Di
  	}
  
  	async sendText(text: string, shouldExecute: boolean, forceBracketedPasteMode?: boolean): Promise<void> {

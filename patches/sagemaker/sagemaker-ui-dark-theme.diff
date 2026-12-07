@@ -153,7 +153,7 @@ Index: code-editor-src/.vscode-test.js
 ===================================================================
 --- code-editor-src.orig/.vscode-test.js
 +++ code-editor-src/.vscode-test.js
-@@ -63,6 +63,11 @@ const extensions = [
+@@ -68,6 +68,11 @@ const extensions = [
  		mocha: { timeout: 60_000 }
  	},
  	{
@@ -335,7 +335,7 @@ Index: code-editor-src/build/gulpfile.extensions.ts
 ===================================================================
 --- code-editor-src.orig/build/gulpfile.extensions.ts
 +++ code-editor-src/build/gulpfile.extensions.ts
-@@ -90,6 +90,7 @@ const compilations = [
+@@ -79,6 +79,7 @@ const compilations = [
  	'extensions/sagemaker-idle-extension/tsconfig.json',
  	'extensions/sagemaker-terminal-crash-mitigation/tsconfig.json',
  	'extensions/sagemaker-open-notebook-extension/tsconfig.json',
@@ -347,11 +347,11 @@ Index: code-editor-src/build/npm/dirs.ts
 ===================================================================
 --- code-editor-src.orig/build/npm/dirs.ts
 +++ code-editor-src/build/npm/dirs.ts
-@@ -47,6 +47,7 @@ export const dirs = [
+@@ -54,6 +54,7 @@ export const workspaceMembers = [
  	'extensions/sagemaker-idle-extension',
  	'extensions/sagemaker-terminal-crash-mitigation',
  	'extensions/sagemaker-open-notebook-extension',
 +	'extensions/sagemaker-ui-dark-theme',
  	'extensions/search-result',
  	'extensions/simple-browser',
- 	'extensions/tunnel-forwarding',
+ 	'extensions/terminal-suggest',

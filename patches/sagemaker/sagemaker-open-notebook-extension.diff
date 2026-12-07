@@ -8,7 +8,7 @@ Index: code-editor-src/src/vs/workbench/contrib/extensions/browser/extensions.co
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/contrib/extensions/browser/extensions.contribution.ts
 +++ code-editor-src/src/vs/workbench/contrib/extensions/browser/extensions.contribution.ts
-@@ -266,6 +266,11 @@ Registry.as<IConfigurationRegistry>(Conf
+@@ -300,6 +300,11 @@ Registry.as<IConfigurationRegistry>(Conf
  				description: localize('extensionsInQuickAccess', "When enabled, extensions can be searched for via Quick Access and report issues from there."),
  				default: true
  			},
@@ -24,7 +24,7 @@ Index: code-editor-src/src/vs/workbench/contrib/extensions/browser/extensionsWor
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/contrib/extensions/browser/extensionsWorkbenchService.ts
 +++ code-editor-src/src/vs/workbench/contrib/extensions/browser/extensionsWorkbenchService.ts
-@@ -1087,6 +1087,17 @@ export class ExtensionsWorkbenchService
+@@ -1221,6 +1221,17 @@ export class ExtensionsWorkbenchService
  		urlService.registerHandler(this);
  
  		this.whenInitialized = this.initialize();
@@ -255,7 +255,7 @@ Index: code-editor-src/build/gulpfile.extensions.ts
 ===================================================================
 --- code-editor-src.orig/build/gulpfile.extensions.ts
 +++ code-editor-src/build/gulpfile.extensions.ts
-@@ -89,6 +89,7 @@ const compilations = [
+@@ -78,6 +78,7 @@ const compilations = [
  	'extensions/sagemaker-extension/tsconfig.json',
  	'extensions/sagemaker-idle-extension/tsconfig.json',
  	'extensions/sagemaker-terminal-crash-mitigation/tsconfig.json',
@@ -267,11 +267,11 @@ Index: code-editor-src/build/npm/dirs.ts
 ===================================================================
 --- code-editor-src.orig/build/npm/dirs.ts
 +++ code-editor-src/build/npm/dirs.ts
-@@ -46,6 +46,7 @@ export const dirs = [
+@@ -53,6 +53,7 @@ export const workspaceMembers = [
  	'extensions/sagemaker-extension',
  	'extensions/sagemaker-idle-extension',
  	'extensions/sagemaker-terminal-crash-mitigation',
 +	'extensions/sagemaker-open-notebook-extension',
  	'extensions/search-result',
  	'extensions/simple-browser',
- 	'extensions/tunnel-forwarding',
+ 	'extensions/terminal-suggest',
