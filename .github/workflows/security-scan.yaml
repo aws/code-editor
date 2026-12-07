@@ -317,15 +317,30 @@ jobs:
         run: |
           ./scripts/prepare-src.sh "$TARGET"
       
+      # Branches on npm install their dependencies; pnpm branches get their SBOMs from pnpm-lock.yaml
       - name: Set up Node.js
+        if: hashFiles('code-editor-src/pnpm-lock.yaml') == ''
         uses: actions/setup-node@v6
         with:
           node-version: '22'
           check-latest: true
           cache: 'npm'
           cache-dependency-path: 'code-editor-src/package-lock.json'
+
+      - name: Set up Node.js for pnpm
+        if: hashFiles('code-editor-src/pnpm-lock.yaml') != ''
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: 'code-editor-src/.nvmrc'
+
+      - name: Set up pnpm
+        if: hashFiles('code-editor-src/pnpm-lock.yaml') != ''
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: code-editor-src/package.json
       
       - name: Install Code Editor Dependencies
+        if: hashFiles('code-editor-src/pnpm-lock.yaml') == ''
         run: |
           cd code-editor-src
           echo "Installing Dependencies"
