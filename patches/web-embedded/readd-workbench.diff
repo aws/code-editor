@@ -1,18 +1,26 @@
 Re-add the codeWeb entry point to the web build
 
-Adds buildfile.codeWeb back to the vscodeWebEntryPoints array in the
-web gulp build file, ensuring the workbench code is included in the
-web-embedded distribution.
+Adds vs/code/browser/workbench/workbench to the esbuild 'web' target
+entry points (with bundled CSS) in build/next/index.ts, ensuring the
+workbench code is included in the web-embedded distribution.
 
-Index: code-editor-src/build/gulpfile.vscode.web.ts
+Index: code-editor-src-we/build/next/index.ts
 ===================================================================
---- code-editor-src.orig/build/gulpfile.vscode.web.ts
-+++ code-editor-src/build/gulpfile.vscode.web.ts
-@@ -117,6 +117,7 @@ const vscodeWebEntryPoints = [
- 	buildfile.keyboardMaps,
- 	buildfile.workbenchWeb,
- 	buildfile.sessionsWeb,
-+	buildfile.codeWeb,
- ].flat();
- 
- /**
+--- code-editor-src-we.orig/build/next/index.ts
++++ code-editor-src-we/build/next/index.ts
+@@ -172,6 +172,7 @@ function getEntryPointsForTarget(target:
+ 				...workerEntryPoints,
+ 				...webOnlyEntryPoints,
+ 				'vs/workbench/workbench.web.main.internal', // web workbench only (no browser shell)
++				'vs/code/browser/workbench/workbench',
+ 				...keyboardMapEntryPoints,
+ 			];
+ 		case 'mobile':
+@@ -207,6 +208,7 @@ function getCssBundleEntryPointsForTarge
+ 			return new Set([
+ 				'vs/workbench/workbench.web.main.internal',
+ 				'vs/sessions/sessions.web.main.internal',
++				'vs/code/browser/workbench/workbench',
+ 			]);
+ 		case 'mobile':
+ 			return new Set([mobileEntryPoint]);

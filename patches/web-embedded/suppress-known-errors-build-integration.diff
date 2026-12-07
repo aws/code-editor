@@ -1,21 +1,20 @@
 Include the error suppression script in the web-embedded build output
 
-Adds the suppressedErrors.js file path to the vscodeWebResourceIncludes
-array so it is packaged into the web-embedded distribution.
+Adds the suppressedErrors.js file path to the esbuild 'web' target
+resource patterns (build/next/resources.ts) so it is packaged into the
+web-embedded distribution.
 
-Index: code-editor-src/build/gulpfile.vscode.web.ts
+Index: code-editor-src-we/build/next/resources.ts
 ===================================================================
---- code-editor-src.orig/build/gulpfile.vscode.web.ts
-+++ code-editor-src/build/gulpfile.vscode.web.ts
-@@ -90,7 +90,10 @@ export const vscodeWebResourceIncludes =
- 	'out-build/vs/editor/common/languages/injections/*.scm',
- 
- 	// Extension Host Worker
--	'out-build/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html'
-+	'out-build/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html',
+--- code-editor-src-we.orig/build/next/resources.ts
++++ code-editor-src-we/build/next/resources.ts
+@@ -162,6 +162,9 @@ const webResourcePatterns = [
+ 	'vs/workbench/contrib/extensions/browser/media/*.png',
+ 	'vs/workbench/services/extensionManagement/common/media/*.svg',
+ 	'vs/workbench/services/extensionManagement/common/media/*.png',
 +
 +	// Error handler
-+	'out-build/vs/editor/common/errors/suppressedErrors.js'
++	'vs/editor/common/errors/suppressedErrors.js',
  ];
  
- const vscodeWebResources = [
+ const mobileResourcePatterns = [

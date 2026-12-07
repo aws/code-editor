@@ -4,10 +4,10 @@ Measures the total workbench initialization time and sends it to the
 parent window via postMessage using the vscode.metrics channel, enabling
 the embedding application to track IDE load performance.
 
-Index: code-editor-src/src/vs/code/browser/workbench/workbench.ts
+Index: code-editor-src-we/src/vs/code/browser/workbench/workbench.ts
 ===================================================================
---- code-editor-src.orig/src/vs/code/browser/workbench/workbench.ts
-+++ code-editor-src/src/vs/code/browser/workbench/workbench.ts
+--- code-editor-src-we.orig/src/vs/code/browser/workbench/workbench.ts
++++ code-editor-src-we/src/vs/code/browser/workbench/workbench.ts
 @@ -23,6 +23,8 @@ import { AuthenticationSessionInfo } fro
  import type { IURLCallbackProvider } from '../../../workbench/services/url/browser/urlService.js';
  import { create } from '../../../workbench/workbench.web.main.internal.js';
@@ -17,16 +17,16 @@ Index: code-editor-src/src/vs/code/browser/workbench/workbench.ts
  interface ISecretStorageCrypto {
  	seal(data: string): Promise<string>;
  	unseal(data: string): Promise<string>;
-@@ -596,7 +598,7 @@ function readCookie(name: string): strin
+@@ -602,7 +604,7 @@ function readCookie(name: string): strin
  }
  
  (function () {
 -
 +	const start = Date.now();
- 	// Find config by checking for DOM
- 	// eslint-disable-next-line no-restricted-syntax
- 	const configElement = mainWindow.document.getElementById('vscode-workbench-web-configuration');
-@@ -620,4 +622,13 @@ function readCookie(name: string): strin
+ 	// This script running at all means the page scripts were not blocked or rewritten.
+ 	// eslint-disable-next-line eslint-js/no-restricted-syntax
+ 	mainWindow.document.getElementById('vscode-startup-fallback')?.remove();
+@@ -630,4 +632,13 @@ function readCookie(name: string): strin
  			? undefined /* with a remote without embedder-preferred storage, store on the remote */
  			: new LocalStorageSecretStorageProvider(secretStorageCrypto),
  	});
