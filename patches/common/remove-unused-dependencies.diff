@@ -1,9 +1,11 @@
-Remove unused dependencies (kerberos, @github/copilot)
+Remove unused dependencies (kerberos)
 
 Removes dependencies that are not needed for Code Editor:
 - kerberos: cannot compile on the Brazil fleet
-- kerberos node-addon-api override: no longer needed without kerberos
-- @github/copilot: Copilot features are disabled in Code Editor
+- kerberos node-addon-api override (root and remote pnpm-workspace.yaml): no longer needed without kerberos
+
+@microsoft/copilot-sdk (successor of @github/copilot and @github/copilot-sdk) is kept: the build
+gulpfiles read it when they load and when they package the server.
 
 @generated
 @generator: scripts/patches/apply-package-config.sh
@@ -12,59 +14,46 @@ Index: code-editor-src/package.json
 ===================================================================
 --- code-editor-src.orig/package.json
 +++ code-editor-src/package.json
-@@ -83,7 +83,6 @@
-   },
-   "dependencies": {
-     "@anthropic-ai/sdk": "^0.82.0",
--    "@github/copilot": "1.0.39",
-     "@github/copilot-sdk": "^0.3.0",
-     "@microsoft/1ds-core-js": "^3.2.13",
-     "@microsoft/1ds-post-js": "^3.2.13",
-@@ -126,7 +125,6 @@
+@@ -154,7 +154,6 @@
      "https-proxy-agent": "^7.0.2",
      "jschardet": "3.1.4",
      "katex": "^0.16.22",
 -    "kerberos": "2.1.1",
+     "libsodium-wrappers": "^0.8.4",
      "minimist": "^1.2.8",
      "native-is-elevated": "0.9.0",
-     "native-keymap": "^3.3.5",
-@@ -247,9 +245,6 @@
-   },
-   "overrides": {
-     "node-gyp-build": "4.8.1",
--    "kerberos@2.1.1": {
--      "node-addon-api": "7.1.0"
--    },
-     "serialize-javascript": "^7.0.3",
-     "ssh2": {
-       "cpu-features": "0.0.0"
 Index: code-editor-src/remote/package.json
 ===================================================================
 --- code-editor-src.orig/remote/package.json
 +++ code-editor-src/remote/package.json
-@@ -3,7 +3,6 @@
-   "version": "0.0.0",
-   "private": true,
-   "dependencies": {
--    "@github/copilot": "1.0.39",
-     "@github/copilot-sdk": "^0.3.0",
-     "@microsoft/1ds-core-js": "^3.2.13",
-     "@microsoft/1ds-post-js": "^3.2.13",
-@@ -36,7 +35,6 @@
+@@ -49,7 +49,6 @@
      "https-proxy-agent": "^7.0.2",
      "jschardet": "3.1.4",
      "katex": "^0.16.22",
 -    "kerberos": "2.1.1",
+     "libsodium-wrappers": "^0.8.4",
      "minimist": "^1.2.8",
-     "node-pty": "^1.2.0-beta.12",
-     "ssh2": "^1.16.0",
-@@ -50,9 +48,6 @@
-   },
-   "overrides": {
-     "node-gyp-build": "4.8.1",
--    "kerberos@2.1.1": {
--      "node-addon-api": "7.1.0"
--    },
-     "ssh2": {
-       "cpu-features": "0.0.0"
-     }
+     "node-pty": "^1.2.0-beta.18",
+Index: code-editor-src/pnpm-workspace.yaml
+===================================================================
+--- code-editor-src.orig/pnpm-workspace.yaml
++++ code-editor-src/pnpm-workspace.yaml
+@@ -131,7 +131,6 @@ allowBuilds:
+   windows-foreground-love@0.6.1: true
+ overrides:
+   node-gyp-build: 4.8.1
+-  kerberos@2.1.1>node-addon-api: 7.1.0
+   koffi: 3.2.1
+   serialize-javascript: ^7.0.3
+   yauzl: ^3.3.1
+Index: code-editor-src/remote/pnpm-workspace.yaml
+===================================================================
+--- code-editor-src.orig/remote/pnpm-workspace.yaml
++++ code-editor-src/remote/pnpm-workspace.yaml
+@@ -40,6 +40,5 @@ allowBuilds:
+   node-pty@1.2.0-beta.18: true
+   ssh2: false
+ overrides:
+-  kerberos@2.1.1>node-addon-api: 7.1.0
+   koffi: 3.2.1
+   yauzl: ^3.3.1
