@@ -201,7 +201,7 @@ Index: code-editor-src/product.json
  		],
  		"microsoft": [
  			"vscode.github-authentication"
-@@ -246,5 +151,57 @@
+@@ -246,5 +151,58 @@
  		"GitHub.copilot-chat"
  	],
  	"sessionsWindowAllowedExtensions": [],
@@ -231,6 +231,7 @@ Index: code-editor-src/product.json
 +		"accessibility.verbosity.inlineChat",
 +		"accessibility.verbosity.panelChat",
 +		"accessibility.verbosity.sessionsChat",
++		"accessibility.verbosity.mcpServerConfiguration",
 +		"workbench.chat.",
 +		"workbench.commandPalette.showAskInChat",
 +		"github.copilot",
