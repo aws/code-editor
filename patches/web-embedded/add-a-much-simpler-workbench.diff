@@ -7,11 +7,11 @@ workbench HTML file at compile time.
  src/vs/code/browser/workbench/workbench.ts | 634 ++-------------------
  1 file changed, 52 insertions(+), 582 deletions(-)
 
-Index: code-editor-src/src/vs/code/browser/workbench/workbench.ts
+Index: code-editor-src-we/src/vs/code/browser/workbench/workbench.ts
 ===================================================================
---- code-editor-src.orig/src/vs/code/browser/workbench/workbench.ts
-+++ code-editor-src/src/vs/code/browser/workbench/workbench.ts
-@@ -3,599 +3,14 @@
+--- code-editor-src-we.orig/src/vs/code/browser/workbench/workbench.ts
++++ code-editor-src-we/src/vs/code/browser/workbench/workbench.ts
+@@ -3,605 +3,14 @@
   *  Licensed under the MIT License. See License.txt in the project root for license information.
   *--------------------------------------------------------------------------------------------*/
  
@@ -237,7 +237,7 @@ Index: code-editor-src/src/vs/code/browser/workbench/workbench.ts
 -
 -	private loadAuthSessionFromElement(): Record<string, string> {
 -		let authSessionInfo: (AuthenticationSessionInfo & { scopes: string[][] }) | undefined;
--		// eslint-disable-next-line no-restricted-syntax
+-		// eslint-disable-next-line eslint-js/no-restricted-syntax
 -		const authSessionElement = mainWindow.document.getElementById('vscode-workbench-auth-session');
 -		const authSessionElementAttribute = authSessionElement ? authSessionElement.getAttribute('data-settings') : undefined;
 -		if (authSessionElementAttribute) {
@@ -413,6 +413,12 @@ Index: code-editor-src/src/vs/code/browser/workbench/workbench.ts
 -		}
 -
 -		this.lastTimeChecked = Date.now();
+-	}
+-
+-	override dispose(): void {
+-		clearTimeout(this.checkCallbacksTimeout);
+-		this.stopListening();
+-		super.dispose();
 -	}
 -}
 -
@@ -612,11 +618,11 @@ Index: code-editor-src/src/vs/code/browser/workbench/workbench.ts
  
  (async function () {
  	const start = Date.now();
-@@ -605,15 +20,21 @@ function readCookie(name: string): strin
- 	const vsCodeCdn = urlSearch.get('vsCodeCdn') ?? mainWindow.location.origin;
- 	const isDevo = urlSearch.get('isDevo') === 'true';
+@@ -615,15 +24,21 @@ function readCookie(name: string): strin
+ 	mainWindow.document.getElementById('vscode-startup-fallback')?.remove();
+ 
  	// Find config by checking for DOM
--	// eslint-disable-next-line no-restricted-syntax
+-	// eslint-disable-next-line eslint-js/no-restricted-syntax
 +	let config: IWorkbenchConstructionOptions & {
 +		folderUri?: UriComponents;
 +		workspaceUri?: UriComponents;
@@ -640,7 +646,7 @@ Index: code-editor-src/src/vs/code/browser/workbench/workbench.ts
  	}
  
  	if(!isDevo) {
-@@ -623,21 +44,43 @@ function readCookie(name: string): strin
+@@ -633,21 +48,43 @@ function readCookie(name: string): strin
  			webviewEndpoint: vsCodeCdn + '/out/vs/workbench/contrib/webview/browser/pre/',
  		};
  	}

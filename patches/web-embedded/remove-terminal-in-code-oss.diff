@@ -5,10 +5,10 @@ This patch removes the entire terminal functionality from Code OSS, including al
  .../terminal/browser/terminal.contribution.ts | 92 +------------------
  1 file changed, 2 insertions(+), 90 deletions(-)
 
-Index: code-editor-src/src/vs/workbench/contrib/terminal/browser/terminal.contribution.ts
+Index: code-editor-src-we/src/vs/workbench/contrib/terminal/browser/terminal.contribution.ts
 ===================================================================
---- code-editor-src.orig/src/vs/workbench/contrib/terminal/browser/terminal.contribution.ts
-+++ code-editor-src/src/vs/workbench/contrib/terminal/browser/terminal.contribution.ts
+--- code-editor-src-we.orig/src/vs/workbench/contrib/terminal/browser/terminal.contribution.ts
++++ code-editor-src-we/src/vs/workbench/contrib/terminal/browser/terminal.contribution.ts
 @@ -4,27 +4,15 @@
   *--------------------------------------------------------------------------------------------*/
  
@@ -37,7 +37,7 @@ Index: code-editor-src/src/vs/workbench/contrib/terminal/browser/terminal.contri
  import './media/terminal.css';
  import './media/terminalVoice.css';
  import './media/widgets.css';
-@@ -32,22 +20,14 @@ import './media/xterm.css';
+@@ -32,21 +20,14 @@ import './media/xterm.css';
  import { RemoteTerminalBackendContribution } from './remoteTerminalBackend.js';
  import { ITerminalConfigurationService, ITerminalEditingService, ITerminalEditorService, ITerminalGroupService, ITerminalInstanceService, ITerminalService, TerminalDataTransfers, terminalEditorId } from './terminal.js';
  import { registerTerminalActions } from './terminalActions.js';
@@ -54,13 +54,12 @@ Index: code-editor-src/src/vs/workbench/contrib/terminal/browser/terminal.contri
 -import { setupTerminalMenus } from './terminalMenus.js';
  import { TerminalProfileService } from './terminalProfileService.js';
  import { TerminalService } from './terminalService.js';
- import { TerminalTelemetryContribution } from './terminalTelemetry.js';
+ import { TerminalUnattendedRestartParticipant } from './terminalUnattendedRestart.js';
 -import { TerminalViewPane } from './terminalView.js';
--import { AgentHostTerminalService, IAgentHostTerminalService } from './agentHostTerminalService.js';
+ import { AgentHostTerminalService, IAgentHostTerminalService } from './agentHostTerminalService.js';
  
  // Register services
- registerSingleton(ITerminalLogService, TerminalLogService, InstantiationType.Delayed);
-@@ -70,74 +50,7 @@ registerWorkbenchContribution2(TerminalT
+@@ -70,74 +51,7 @@ registerWorkbenchContribution2(TerminalU
  registerTerminalPlatformConfiguration();
  registerTerminalConfiguration(getFontSnippets);
  
@@ -136,10 +135,10 @@ Index: code-editor-src/src/vs/workbench/contrib/terminal/browser/terminal.contri
 -setupTerminalMenus();
 -
  registerColors();
-Index: code-editor-src/src/vs/workbench/contrib/terminalContrib/quickAccess/browser/terminal.quickAccess.contribution.ts
+Index: code-editor-src-we/src/vs/workbench/contrib/terminalContrib/quickAccess/browser/terminal.quickAccess.contribution.ts
 ===================================================================
---- code-editor-src.orig/src/vs/workbench/contrib/terminalContrib/quickAccess/browser/terminal.quickAccess.contribution.ts
-+++ code-editor-src/src/vs/workbench/contrib/terminalContrib/quickAccess/browser/terminal.quickAccess.contribution.ts
+--- code-editor-src-we.orig/src/vs/workbench/contrib/terminalContrib/quickAccess/browser/terminal.quickAccess.contribution.ts
++++ code-editor-src-we/src/vs/workbench/contrib/terminalContrib/quickAccess/browser/terminal.quickAccess.contribution.ts
 @@ -27,10 +27,6 @@ quickAccessRegistry.registerQuickAccessP
  	placeholder: nls.localize('tasksQuickAccessPlaceholder', "Type the name of a terminal to open."),
  	helpEntries: [{ description: nls.localize('tasksQuickAccessHelp', "Show All Opened Terminals"), commandId: TerminalQuickAccessCommandId.QuickOpenTerm }]
