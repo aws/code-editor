@@ -17,7 +17,7 @@ Index: code-editor-src/test/automation/src/quickaccess.ts
  
  enum QuickAccessKind {
  	Files = 1,
-@@ -110,13 +110,6 @@ export class QuickAccess {
+@@ -127,13 +127,6 @@ export class QuickAccess {
  	}
  
  	async openFile(path: string): Promise<void> {
@@ -48,7 +48,7 @@ Index: code-editor-src/test/automation/src/settings.ts
 ===================================================================
 --- code-editor-src.orig/test/automation/src/settings.ts
 +++ code-editor-src/test/automation/src/settings.ts
-@@ -48,11 +48,23 @@ export class SettingsEditor {
+@@ -48,14 +48,24 @@ export class SettingsEditor {
  
  	async clearUserSettings(): Promise<void> {
  		await this.openUserSettingsFile();
@@ -60,15 +60,18 @@ Index: code-editor-src/test/automation/src/settings.ts
  		await this.code.dispatchKeybinding('Delete', async () => {
  			await this.editor.waitForEditorContents('settings.json', contents => contents === '');
  		});
- 		await this.editor.waitForTypeInEditor('settings.json', `{`); // will auto close }
-+		
-+		// Add default settings before closing
-+		await this.editor.waitForTypeInEditor('settings.json', [
+ 		// Type both braces in one edit. A single `{` relies on bracket auto-closing, and when that doesn't
+ 		// happen the saved file is invalid JSON, so every later settings write fails.
+-		await this.editor.waitForTypeInEditor('settings.json', `{}`);
+-		await this.editor.waitForEditorContents('settings.json', contents => contents === '{}');
++		// Seed the default settings inside the braces in the same edit.
++		const defaultSettings = `{${[
 +			'"extensions.openNotebookData": { "notebookKey": null, "clusterId": null, "region": null },',
 +			'"workbench.colorTheme": "Default Dark Modern",',
 +			'"editor.wordWrap": "on"'
-+		].join(''));
-+		
++		].join('')}}`;
++		await this.editor.waitForTypeInEditor('settings.json', defaultSettings);
++		await this.editor.waitForEditorContents('settings.json', contents => contents === defaultSettings);
  		await this.editors.saveOpenedFile();
  		await this.quickaccess.runCommand('workbench.action.closeActiveEditor');
  	}
