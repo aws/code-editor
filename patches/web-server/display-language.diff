@@ -21,7 +21,7 @@ Index: code-editor-src/src/vs/server/node/serverServices.ts
  import { ProtocolConstants } from '../../base/parts/ipc/common/ipc.net.js';
  import { IConfigurationService } from '../../platform/configuration/common/configuration.js';
  import { ConfigurationService } from '../../platform/configuration/common/configurationService.js';
-@@ -405,6 +405,9 @@ export async function setupServerService
+@@ -297,6 +297,9 @@ export async function setupServerService
  
  		socketServer.registerChannel('mcpManagement', new McpManagementChannel(mcpManagementService, (ctx: RemoteAgentConnectionContext) => getUriTransformer(ctx.remoteAuthority)));
  
@@ -226,7 +226,7 @@ Index: code-editor-src/src/vs/server/node/serverEnvironmentService.ts
  
  	/* ----- server setup ----- */
  
-@@ -126,6 +127,7 @@ export const serverOptions: OptionDescri
+@@ -127,6 +128,7 @@ export const serverOptions: OptionDescri
  };
  
  export interface ServerParsedArgs {
