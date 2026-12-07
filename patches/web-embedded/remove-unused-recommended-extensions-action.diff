@@ -4,10 +4,10 @@ Removes the ConfigureWorkspaceFolderRecommendedExtensionsAction and its
 associated menu entries and icon imports since workspace extension
 recommendations are not used in the embedded environment.
 
-Index: code-editor-src-we/src/vs/workbench/contrib/extensions/browser/extensions.contribution.ts
+Index: code-editor-src/src/vs/workbench/contrib/extensions/browser/extensions.contribution.ts
 ===================================================================
---- code-editor-src-we.orig/src/vs/workbench/contrib/extensions/browser/extensions.contribution.ts
-+++ code-editor-src-we/src/vs/workbench/contrib/extensions/browser/extensions.contribution.ts
+--- code-editor-src.orig/src/vs/workbench/contrib/extensions/browser/extensions.contribution.ts
++++ code-editor-src/src/vs/workbench/contrib/extensions/browser/extensions.contribution.ts
 @@ -1321,22 +1321,6 @@ class ExtensionsContributions extends Di
  		});
  

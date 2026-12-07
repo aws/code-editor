@@ -8,10 +8,10 @@ This patch remove the context menu entries for merge conflict options and merge 
  .../browser/parts/globalCompositeBar.ts       | 68 +++++++++----------
  4 files changed, 35 insertions(+), 71 deletions(-)
 
-Index: code-editor-src-we/extensions/merge-conflict/package.json
+Index: code-editor-src/extensions/merge-conflict/package.json
 ===================================================================
---- code-editor-src-we.orig/extensions/merge-conflict/package.json
-+++ code-editor-src-we/extensions/merge-conflict/package.json
+--- code-editor-src.orig/extensions/merge-conflict/package.json
++++ code-editor-src/extensions/merge-conflict/package.json
 @@ -35,32 +35,6 @@
      "watch-typecheck-web": "node ../../node_modules/@typescript/native/lib/tsc.js --project ./tsconfig.json --noEmit --watch"
    },
@@ -45,10 +45,10 @@ Index: code-editor-src-we/extensions/merge-conflict/package.json
      "configuration": {
        "title": "%config.title%",
        "properties": {
-Index: code-editor-src-we/extensions/references-view/package.json
+Index: code-editor-src/extensions/references-view/package.json
 ===================================================================
---- code-editor-src-we.orig/extensions/references-view/package.json
-+++ code-editor-src-we/extensions/references-view/package.json
+--- code-editor-src.orig/extensions/references-view/package.json
++++ code-editor-src/extensions/references-view/package.json
 @@ -260,16 +260,6 @@
            "when": "view == references-view.tree && viewItem == file-item || view == references-view.tree && viewItem == reference-item"
          },
@@ -66,10 +66,10 @@ Index: code-editor-src-we/extensions/references-view/package.json
            "command": "references-view.showSupertypes",
            "group": "1",
            "when": "view == references-view.tree && viewItem == type-item"
-Index: code-editor-src-we/src/vs/workbench/browser/parts/activitybar/activitybarPart.ts
+Index: code-editor-src/src/vs/workbench/browser/parts/activitybar/activitybarPart.ts
 ===================================================================
---- code-editor-src-we.orig/src/vs/workbench/browser/parts/activitybar/activitybarPart.ts
-+++ code-editor-src-we/src/vs/workbench/browser/parts/activitybar/activitybarPart.ts
+--- code-editor-src.orig/src/vs/workbench/browser/parts/activitybar/activitybarPart.ts
++++ code-editor-src/src/vs/workbench/browser/parts/activitybar/activitybarPart.ts
 @@ -525,7 +525,6 @@ export class ActivityBarCompositeBar ext
  		// Global Composite Bar
  		if (this.globalCompositeBar) {

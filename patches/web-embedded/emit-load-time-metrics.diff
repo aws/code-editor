@@ -4,10 +4,10 @@ Measures the total workbench initialization time and sends it to the
 parent window via postMessage using the vscode.metrics channel, enabling
 the embedding application to track IDE load performance.
 
-Index: code-editor-src-we/src/vs/code/browser/workbench/workbench.ts
+Index: code-editor-src/src/vs/code/browser/workbench/workbench.ts
 ===================================================================
---- code-editor-src-we.orig/src/vs/code/browser/workbench/workbench.ts
-+++ code-editor-src-we/src/vs/code/browser/workbench/workbench.ts
+--- code-editor-src.orig/src/vs/code/browser/workbench/workbench.ts
++++ code-editor-src/src/vs/code/browser/workbench/workbench.ts
 @@ -23,6 +23,8 @@ import { AuthenticationSessionInfo } fro
  import type { IURLCallbackProvider } from '../../../workbench/services/url/browser/urlService.js';
  import { create } from '../../../workbench/workbench.web.main.internal.js';

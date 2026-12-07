@@ -4,10 +4,10 @@ Adds the suppressedErrors.js file path to the esbuild 'web' target
 resource patterns (build/next/resources.ts) so it is packaged into the
 web-embedded distribution.
 
-Index: code-editor-src-we/build/next/resources.ts
+Index: code-editor-src/build/next/resources.ts
 ===================================================================
---- code-editor-src-we.orig/build/next/resources.ts
-+++ code-editor-src-we/build/next/resources.ts
+--- code-editor-src.orig/build/next/resources.ts
++++ code-editor-src/build/next/resources.ts
 @@ -162,6 +162,9 @@ const webResourcePatterns = [
  	'vs/workbench/contrib/extensions/browser/media/*.png',
  	'vs/workbench/services/extensionManagement/common/media/*.svg',

@@ -8,10 +8,10 @@ improve security posture for the web-embedded build.
 SHA placeholders (__INLINE_SCRIPT_SHA__) are replaced by update_inline_sha
 in prepare-src.sh after all patches are applied.
 
-Index: code-editor-src-we/src/vs/server/node/webClientServer.ts
+Index: code-editor-src/src/vs/server/node/webClientServer.ts
 ===================================================================
---- code-editor-src-we.orig/src/vs/server/node/webClientServer.ts
-+++ code-editor-src-we/src/vs/server/node/webClientServer.ts
+--- code-editor-src.orig/src/vs/server/node/webClientServer.ts
++++ code-editor-src/src/vs/server/node/webClientServer.ts
 @@ -147,7 +147,7 @@ export function createWorkbenchContentSe
  		'default-src \'self\';',
  		'img-src \'self\' https: data: blob:;',
@@ -30,10 +30,10 @@ Index: code-editor-src-we/src/vs/server/node/webClientServer.ts
  			'font-src \'self\' blob:;'
  		].join(' ');
  
-Index: code-editor-src-we/src/vs/workbench/contrib/notebook/browser/view/renderers/backLayerWebView.ts
+Index: code-editor-src/src/vs/workbench/contrib/notebook/browser/view/renderers/backLayerWebView.ts
 ===================================================================
---- code-editor-src-we.orig/src/vs/workbench/contrib/notebook/browser/view/renderers/backLayerWebView.ts
-+++ code-editor-src-we/src/vs/workbench/contrib/notebook/browser/view/renderers/backLayerWebView.ts
+--- code-editor-src.orig/src/vs/workbench/contrib/notebook/browser/view/renderers/backLayerWebView.ts
++++ code-editor-src/src/vs/workbench/contrib/notebook/browser/view/renderers/backLayerWebView.ts
 @@ -322,8 +322,8 @@ export class BackLayerWebView<T extends
  				${enableCsp ?
  				`<meta http-equiv="Content-Security-Policy" content="
@@ -45,10 +45,10 @@ Index: code-editor-src-we/src/vs/workbench/contrib/notebook/browser/view/rendere
  					img-src ${webviewGenericCspSource} https: http: data:;
  					font-src ${webviewGenericCspSource} https:;
  					connect-src https:;
-Index: code-editor-src-we/src/vs/workbench/contrib/webview/browser/pre/index.html
+Index: code-editor-src/src/vs/workbench/contrib/webview/browser/pre/index.html
 ===================================================================
---- code-editor-src-we.orig/src/vs/workbench/contrib/webview/browser/pre/index.html
-+++ code-editor-src-we/src/vs/workbench/contrib/webview/browser/pre/index.html
+--- code-editor-src.orig/src/vs/workbench/contrib/webview/browser/pre/index.html
++++ code-editor-src/src/vs/workbench/contrib/webview/browser/pre/index.html
 @@ -5,7 +5,7 @@
  	<meta charset="UTF-8">
  
@@ -58,10 +58,10 @@ Index: code-editor-src-we/src/vs/workbench/contrib/webview/browser/pre/index.htm
  
  	<!-- Disable pinch zooming -->
  	<meta name="viewport"
-Index: code-editor-src-we/src/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html
+Index: code-editor-src/src/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html
 ===================================================================
---- code-editor-src-we.orig/src/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html
-+++ code-editor-src-we/src/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html
+--- code-editor-src.orig/src/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html
++++ code-editor-src/src/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html
 @@ -4,7 +4,7 @@
  		<meta http-equiv="Content-Security-Policy" content="
  			default-src 'none';

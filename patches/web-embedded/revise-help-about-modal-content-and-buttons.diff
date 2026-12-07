@@ -4,10 +4,10 @@ Removes the Copy button from the About modal, leaving only OK. Passes
 the display details as the copy text instead of a separate formatted
 string, and simplifies the dialog handler to not track button selection.
 
-Index: code-editor-src-we/src/vs/workbench/browser/parts/dialogs/dialogHandler.ts
+Index: code-editor-src/src/vs/workbench/browser/parts/dialogs/dialogHandler.ts
 ===================================================================
---- code-editor-src-we.orig/src/vs/workbench/browser/parts/dialogs/dialogHandler.ts
-+++ code-editor-src-we/src/vs/workbench/browser/parts/dialogs/dialogHandler.ts
+--- code-editor-src.orig/src/vs/workbench/browser/parts/dialogs/dialogHandler.ts
++++ code-editor-src/src/vs/workbench/browser/parts/dialogs/dialogHandler.ts
 @@ -74,22 +74,17 @@ export class BrowserDialogHandler extend
  		return { confirmed: button === 0, checkboxChecked, values };
  	}
@@ -34,10 +34,10 @@ Index: code-editor-src-we/src/vs/workbench/browser/parts/dialogs/dialogHandler.t
  	}
  
  	/** Default link handler for Markdown rendered within a dialog, see {@link openLinkFromMarkdown}. */
-Index: code-editor-src-we/src/vs/workbench/browser/parts/dialogs/dialog.ts
+Index: code-editor-src/src/vs/workbench/browser/parts/dialogs/dialog.ts
 ===================================================================
---- code-editor-src-we.orig/src/vs/workbench/browser/parts/dialogs/dialog.ts
-+++ code-editor-src-we/src/vs/workbench/browser/parts/dialogs/dialog.ts
+--- code-editor-src.orig/src/vs/workbench/browser/parts/dialogs/dialog.ts
++++ code-editor-src/src/vs/workbench/browser/parts/dialogs/dialog.ts
 @@ -6,7 +6,6 @@
  import { EventHelper } from '../../../../base/browser/dom.js';
  import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';

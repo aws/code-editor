@@ -21,7 +21,7 @@ Index: code-editor-src/pnpm-workspace.yaml
 ===================================================================
 --- code-editor-src.orig/pnpm-workspace.yaml
 +++ code-editor-src/pnpm-workspace.yaml
-@@ -144,6 +144,7 @@ overrides:
+@@ -143,6 +143,7 @@ overrides:
    # pdf.js needs a native canvas only in Node.js; the PDF preview runs it in a webview
    'pdfjs-dist>@napi-rs/canvas': '-'
    uuid: ^14.0.0

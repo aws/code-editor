@@ -2,10 +2,10 @@ Disable file actions and window actions
 
 Removes file save/open actions, window actions, and editor contribution
 commands not applicable to the web-embedded target.
-Index: code-editor-src-we/src/vs/workbench/browser/actions/windowActions.ts
+Index: code-editor-src/src/vs/workbench/browser/actions/windowActions.ts
 ===================================================================
---- code-editor-src-we.orig/src/vs/workbench/browser/actions/windowActions.ts
-+++ code-editor-src-we/src/vs/workbench/browser/actions/windowActions.ts
+--- code-editor-src.orig/src/vs/workbench/browser/actions/windowActions.ts
++++ code-editor-src/src/vs/workbench/browser/actions/windowActions.ts
 @@ -7,7 +7,7 @@ import { localize, localize2 } from '../
  import { IWindowOpenable } from '../../../platform/window/common/window.js';
  import { IDialogService } from '../../../platform/dialogs/common/dialogs.js';
@@ -79,10 +79,10 @@ Index: code-editor-src-we/src/vs/workbench/browser/actions/windowActions.ts
 -	group: '2_open',
 -	order: 4,
 -});
-Index: code-editor-src-we/src/vs/workbench/browser/parts/editor/editor.contribution.ts
+Index: code-editor-src/src/vs/workbench/browser/parts/editor/editor.contribution.ts
 ===================================================================
---- code-editor-src-we.orig/src/vs/workbench/browser/parts/editor/editor.contribution.ts
-+++ code-editor-src-we/src/vs/workbench/browser/parts/editor/editor.contribution.ts
+--- code-editor-src.orig/src/vs/workbench/browser/parts/editor/editor.contribution.ts
++++ code-editor-src/src/vs/workbench/browser/parts/editor/editor.contribution.ts
 @@ -45,8 +45,7 @@ import {
  	ReOpenInTextEditorAction, DuplicateGroupDownAction, DuplicateGroupLeftAction, DuplicateGroupRightAction, DuplicateGroupUpAction, ToggleEditorTypeAction, SplitEditorToAboveGroupAction, SplitEditorToBelowGroupAction,
  	SplitEditorToFirstGroupAction, SplitEditorToLastGroupAction, SplitEditorToLeftGroupAction, SplitEditorToNextGroupAction, SplitEditorToPreviousGroupAction, SplitEditorToRightGroupAction, NavigateForwardInEditsAction,
@@ -176,10 +176,10 @@ Index: code-editor-src-we/src/vs/workbench/browser/parts/editor/editor.contribut
  
  MenuRegistry.appendMenuItem(MenuId.MenubarLayoutMenu, {
  	group: '4_layouts',
-Index: code-editor-src-we/src/vs/workbench/contrib/files/browser/fileActions.contribution.ts
+Index: code-editor-src/src/vs/workbench/contrib/files/browser/fileActions.contribution.ts
 ===================================================================
---- code-editor-src-we.orig/src/vs/workbench/contrib/files/browser/fileActions.contribution.ts
-+++ code-editor-src-we/src/vs/workbench/contrib/files/browser/fileActions.contribution.ts
+--- code-editor-src.orig/src/vs/workbench/contrib/files/browser/fileActions.contribution.ts
++++ code-editor-src/src/vs/workbench/contrib/files/browser/fileActions.contribution.ts
 @@ -10,7 +10,7 @@ import { MenuId, MenuRegistry, registerA
  import { ICommandAction } from '../../../../platform/action/common/action.js';
  import { KeyMod, KeyCode } from '../../../../base/common/keyCodes.js';

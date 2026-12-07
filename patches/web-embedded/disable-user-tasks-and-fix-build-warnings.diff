@@ -6,10 +6,10 @@ This patch disables user-facing task-related functionality in the codebase.
  .../browser/configurationService.ts           |   1 -
  2 files changed, 159 insertions(+), 167 deletions(-)
 
-Index: code-editor-src-we/src/vs/workbench/contrib/tasks/browser/task.contribution.ts
+Index: code-editor-src/src/vs/workbench/contrib/tasks/browser/task.contribution.ts
 ===================================================================
---- code-editor-src-we.orig/src/vs/workbench/contrib/tasks/browser/task.contribution.ts
-+++ code-editor-src-we/src/vs/workbench/contrib/tasks/browser/task.contribution.ts
+--- code-editor-src.orig/src/vs/workbench/contrib/tasks/browser/task.contribution.ts
++++ code-editor-src/src/vs/workbench/contrib/tasks/browser/task.contribution.ts
 @@ -49,16 +49,6 @@ import { ITerminalInstance, ITerminalSer
  const workbenchRegistry = Registry.as<IWorkbenchContributionsRegistry>(WorkbenchExtensions.Workbench);
  workbenchRegistry.registerWorkbenchContribution(RunAutomaticTasks, LifecyclePhase.Eventually);

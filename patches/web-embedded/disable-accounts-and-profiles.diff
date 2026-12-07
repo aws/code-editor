@@ -2,10 +2,10 @@ Disable accounts and profile actions
 
 Removes authentication contribution commands and user data profile
 actions not applicable to the web-embedded target.
-Index: code-editor-src-we/src/vs/workbench/contrib/authentication/browser/authentication.contribution.ts
+Index: code-editor-src/src/vs/workbench/contrib/authentication/browser/authentication.contribution.ts
 ===================================================================
---- code-editor-src-we.orig/src/vs/workbench/contrib/authentication/browser/authentication.contribution.ts
-+++ code-editor-src-we/src/vs/workbench/contrib/authentication/browser/authentication.contribution.ts
+--- code-editor-src.orig/src/vs/workbench/contrib/authentication/browser/authentication.contribution.ts
++++ code-editor-src/src/vs/workbench/contrib/authentication/browser/authentication.contribution.ts
 @@ -11,16 +11,10 @@ import { IExtensionManifest } from '../.
  import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
  import { Registry } from '../../../../platform/registry/common/platform.js';
@@ -31,10 +31,10 @@ Index: code-editor-src-we/src/vs/workbench/contrib/authentication/browser/authen
  	}
  }
  
-Index: code-editor-src-we/src/vs/workbench/contrib/userDataProfile/browser/userDataProfileActions.ts
+Index: code-editor-src/src/vs/workbench/contrib/userDataProfile/browser/userDataProfileActions.ts
 ===================================================================
---- code-editor-src-we.orig/src/vs/workbench/contrib/userDataProfile/browser/userDataProfileActions.ts
-+++ code-editor-src-we/src/vs/workbench/contrib/userDataProfile/browser/userDataProfileActions.ts
+--- code-editor-src.orig/src/vs/workbench/contrib/userDataProfile/browser/userDataProfileActions.ts
++++ code-editor-src/src/vs/workbench/contrib/userDataProfile/browser/userDataProfileActions.ts
 @@ -8,27 +8,6 @@ import { Categories } from '../../../../
  import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
  import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';

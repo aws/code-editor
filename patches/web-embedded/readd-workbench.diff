@@ -4,10 +4,10 @@ Adds vs/code/browser/workbench/workbench to the esbuild 'web' target
 entry points (with bundled CSS) in build/next/index.ts, ensuring the
 workbench code is included in the web-embedded distribution.
 
-Index: code-editor-src-we/build/next/index.ts
+Index: code-editor-src/build/next/index.ts
 ===================================================================
---- code-editor-src-we.orig/build/next/index.ts
-+++ code-editor-src-we/build/next/index.ts
+--- code-editor-src.orig/build/next/index.ts
++++ code-editor-src/build/next/index.ts
 @@ -172,6 +172,7 @@ function getEntryPointsForTarget(target:
  				...workerEntryPoints,
  				...webOnlyEntryPoints,
