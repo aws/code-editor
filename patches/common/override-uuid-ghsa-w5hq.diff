@@ -1,33 +1,17 @@
 Override uuid to ^14.0.0.
 
-@generated
-@generator: apply-override.sh --patch common/override-uuid-ghsa-w5hq.diff --header 'Override uuid to ^14.0.0.' --override 'global:uuid=^14.0.0' --override 'remote/package.json@global:uuid=^14.0.0'
+Hand-maintained: pnpm overrides live in pnpm-workspace.yaml (apply-override.sh does not support pnpm yet).
 @override-package: uuid@^14.0.0
 
-Index: code-editor-src/package.json
+Index: code-editor-src/pnpm-workspace.yaml
 ===================================================================
---- code-editor-src.orig/package.json
-+++ code-editor-src/package.json
-@@ -250,7 +250,8 @@
-     "ssh2": {
-       "cpu-features": "0.0.0"
-     },
--    "follow-redirects": "^1.16.1"
-+    "follow-redirects": "^1.16.1",
-+    "uuid": "^14.0.0"
-   },
-   "repository": {
-     "type": "git",
-Index: code-editor-src/remote/package.json
-===================================================================
---- code-editor-src.orig/remote/package.json
-+++ code-editor-src/remote/package.json
-@@ -50,6 +50,7 @@
-     "node-gyp-build": "4.8.1",
-     "ssh2": {
-       "cpu-features": "0.0.0"
--    }
-+    },
-+    "uuid": "^14.0.0"
-   }
- }
+--- code-editor-src.orig/pnpm-workspace.yaml
++++ code-editor-src/pnpm-workspace.yaml
+@@ -142,6 +142,7 @@ overrides:
+   '@azure/msal-node-extensions@5.3.2>keytar': file:extensions/microsoft-authentication/packageMocks/keytar
+   # pdf.js needs a native canvas only in Node.js; the PDF preview runs it in a webview
+   'pdfjs-dist>@napi-rs/canvas': '-'
++  uuid: ^14.0.0
+ # @vscode/extension-telemetry requires @microsoft/applicationinsights-common without declaring it. Each
+ # version gets the one of its @microsoft/applicationinsights-web-basic, which the extensions bundle
+ # anyway, instead of the one that pnpm happens to hoist for the whole workspace.

@@ -10,7 +10,7 @@ Index: code-editor-src/src/vs/workbench/services/accounts/browser/defaultAccount
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/services/accounts/browser/defaultAccount.ts
 +++ code-editor-src/src/vs/workbench/services/accounts/browser/defaultAccount.ts
-@@ -93,20 +93,20 @@ function toDefaultAccountConfig(defaultC
+@@ -103,20 +103,20 @@ function toDefaultAccountConfig(defaultC
  		],
  		authenticationProvider: {
  			default: {
@@ -26,18 +26,18 @@ Index: code-editor-src/src/vs/workbench/services/accounts/browser/defaultAccount
 +				name: defaultChatAgent.provider?.enterprise?.name ?? '',
  			},
 -			enterpriseProviderConfig: `${defaultChatAgent.completionsAdvancedSetting}.authProvider`,
--			enterpriseProviderUriSetting: defaultChatAgent.providerUriSetting,
 -			scopes: defaultChatAgent.providerScopes,
 +			enterpriseProviderConfig: `${defaultChatAgent.completionsAdvancedSetting ?? ''}.authProvider`,
-+			enterpriseProviderUriSetting: defaultChatAgent.providerUriSetting ?? '',
 +			scopes: defaultChatAgent.providerScopes ?? [],
  		},
 -		entitlementUrl: defaultChatAgent.entitlementUrl,
 -		tokenEntitlementUrl: defaultChatAgent.tokenEntitlementUrl,
 -		mcpRegistryDataUrl: defaultChatAgent.mcpRegistryDataUrl,
+-		managedSettingsUrl: defaultChatAgent.managedSettingsUrl,
 +		entitlementUrl: defaultChatAgent.entitlementUrl ?? '',
 +		tokenEntitlementUrl: defaultChatAgent.tokenEntitlementUrl ?? '',
 +		mcpRegistryDataUrl: defaultChatAgent.mcpRegistryDataUrl ?? '',
++		managedSettingsUrl: defaultChatAgent.managedSettingsUrl ?? '',
  	};
  }
  

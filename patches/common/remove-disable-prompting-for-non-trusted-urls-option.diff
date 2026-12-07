@@ -16,24 +16,15 @@ Index: code-editor-src/src/vs/workbench/contrib/url/browser/trustedDomainsValida
  import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
  import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
  import { IOpenerService, OpenOptions } from '../../../../platform/opener/common/opener.js';
-@@ -16,7 +15,6 @@ import { IProductService } from '../../.
- import { IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
- import { IStorageService } from '../../../../platform/storage/common/storage.js';
- import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
--import { IWorkspaceTrustManagementService } from '../../../../platform/workspace/common/workspaceTrust.js';
- import { IWorkbenchContribution } from '../../../common/contributions.js';
- import { ITrustedDomainService } from './trustedDomainService.js';
- import { isURLDomainTrusted } from '../../../../platform/url/common/trustedDomains.js';
-@@ -35,8 +33,6 @@ export class OpenerValidatorContribution
+@@ -35,7 +34,6 @@ export class OpenerValidatorContribution
  		@IClipboardService private readonly _clipboardService: IClipboardService,
  		@ITelemetryService private readonly _telemetryService: ITelemetryService,
  		@IInstantiationService private readonly _instantiationService: IInstantiationService,
 -		@IConfigurationService private readonly _configurationService: IConfigurationService,
--		@IWorkspaceTrustManagementService private readonly _workspaceTrustService: IWorkspaceTrustManagementService,
+ 		@IWorkspaceTrustManagementService private readonly _workspaceTrustService: IWorkspaceTrustManagementService,
+ 		@IWorkspaceTrustRequestService private readonly _workspaceTrustRequestService: IWorkspaceTrustRequestService,
  		@ITrustedDomainService private readonly _trustedDomainService: ITrustedDomainService,
- 	) {
- 		this._openerService.registerValidator({ shouldOpen: (uri, options) => this.validateLink(uri, options) });
-@@ -47,10 +43,6 @@ export class OpenerValidatorContribution
+@@ -63,10 +61,6 @@ export class OpenerValidatorContribution
  			return true;
  		}
  
@@ -42,13 +33,13 @@ Index: code-editor-src/src/vs/workbench/contrib/url/browser/trustedDomainsValida
 -		}
 -
  		const originalResource = resource;
- 		let resourceUri: URI;
- 		if (typeof resource === 'string') {
+ 
+ 		if (this._trustedDomainService.isValid(resourceUri)) {
 Index: code-editor-src/src/vs/workbench/contrib/url/browser/url.contribution.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/contrib/url/browser/url.contribution.ts
 +++ code-editor-src/src/vs/workbench/contrib/url/browser/url.contribution.ts
-@@ -18,8 +18,6 @@ import { TrustedDomainsFileSystemProvide
+@@ -16,8 +16,6 @@ import { TrustedDomainsFileSystemProvide
  import { OpenerValidatorContributions } from './trustedDomainsValidator.js';
  import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
  import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
@@ -57,7 +48,7 @@ Index: code-editor-src/src/vs/workbench/contrib/url/browser/url.contribution.ts
  import { ITrustedDomainService, TrustedDomainService } from './trustedDomainService.js';
  import { registerSingleton, InstantiationType } from '../../../../platform/instantiation/common/extensions.js';
  import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-@@ -84,17 +82,4 @@ registerWorkbenchContribution2(
+@@ -82,17 +80,4 @@ registerWorkbenchContribution2(
  );
  
  
