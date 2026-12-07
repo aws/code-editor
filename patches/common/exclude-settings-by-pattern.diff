@@ -9,7 +9,7 @@ Index: code-editor-src/src/vs/base/common/product.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/base/common/product.ts
 +++ code-editor-src/src/vs/base/common/product.ts
-@@ -142,6 +142,7 @@ export interface IProductConfiguration {
+@@ -213,6 +213,7 @@ export interface IProductConfiguration {
  	readonly languageExtensionTips?: readonly string[];
  	readonly trustedExtensionUrlPublicKeys?: IStringDictionary<string[]>;
  	readonly trustedExtensionAuthAccess?: string[] | IStringDictionary<string[]>;
@@ -21,7 +21,7 @@ Index: code-editor-src/src/vs/platform/configuration/common/configurationRegistr
 ===================================================================
 --- code-editor-src.orig/src/vs/platform/configuration/common/configurationRegistry.ts
 +++ code-editor-src/src/vs/platform/configuration/common/configurationRegistry.ts
-@@ -530,8 +530,7 @@ class ConfigurationRegistry extends Disp
+@@ -696,8 +696,7 @@ class ConfigurationRegistry extends Disp
  			source,
  			defaultValueSource: source
  		};
@@ -31,7 +31,7 @@ Index: code-editor-src/src/vs/platform/configuration/common/configurationRegistr
  	}
  
  	private mergeDefaultConfigurationsForOverrideIdentifier(overrideIdentifier: string, configurationValueObject: IStringDictionary<unknown>, valueSource: ConfigurationDefaultSource | undefined, existingDefaultOverride: IConfigurationDefaultOverrideValue | undefined): IConfigurationDefaultOverrideValue | undefined {
-@@ -725,7 +724,8 @@ class ConfigurationRegistry extends Disp
+@@ -917,7 +916,8 @@ class ConfigurationRegistry extends Disp
  					property.experiment = { mode: 'startup' };
  				}
  
@@ -39,10 +39,10 @@ Index: code-editor-src/src/vs/platform/configuration/common/configurationRegistr
 +				const excluded = (properties[key].hasOwnProperty('included') && !properties[key].included)
 +					|| this._isExcludedByPattern(key);
  				const policyName = properties[key].policy?.name;
- 
- 				if (excluded) {
-@@ -758,6 +758,14 @@ class ConfigurationRegistry extends Disp
- 		}
+ 				const policyReferenceName = properties[key].policyReference?.name;
+ 				const agentHostSync = properties[key].agentHost;
+@@ -983,6 +983,14 @@ class ConfigurationRegistry extends Disp
+ 		keys.add(key);
  	}
  
 +	private _excludedSettingPatterns: readonly string[] | undefined;
