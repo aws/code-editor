@@ -63,7 +63,8 @@ for target in "${TARGETS[@]}"; do
   # Install dependencies
   echo "Installing dependencies for $target"
   cd code-editor-src
-  npm install
+  # Not frozen, also for the build/ and remote/ installs that postinstall runs (frozen by default in CI)
+  pnpm_config_frozen_lockfile=false pnpm install
   cd ..
   
   # Rename to target-specific directory for OSS attribution
@@ -79,19 +80,14 @@ for target in "${TARGETS[@]}"; do
   while IFS= read -r -d '' file; do
     rel_path="${file#code-editor-src-$target/}"
     third_party_file="third-party-src/$rel_path"
-    
-    # Skip files in node_modules
-    if [[ "$rel_path" == node_modules/* ]]; then
-      continue
-    fi
-    
+
     if [ ! -f "$third_party_file" ] || ! cmp -s "$file" "$third_party_file"; then
       dest_dir="$OVERRIDE_PATH/$(dirname "$rel_path")"
       mkdir -p "$dest_dir"
       cp "$file" "$dest_dir/"
       echo "Copied updated $rel_path to $OVERRIDE_PATH"
     fi
-  done < <(find "code-editor-src-$target" -name "package-lock.json" -type f -print0)
+  done < <(find "code-editor-src-$target" -name "pnpm-lock.yaml" -not -path "*/node_modules/*" -type f -print0)
   
   echo "=== COMPLETED TARGET: $target ==="
 done
