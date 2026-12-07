@@ -384,7 +384,7 @@ Index: code-editor-src/src/server-main.ts
 ===================================================================
 --- code-editor-src.orig/src/server-main.ts
 +++ code-editor-src/src/server-main.ts
-@@ -105,14 +105,14 @@ if (parsedArgs['agent-host-ca'] !== unde
+@@ -100,14 +100,14 @@ if (parsedArgs['agent-host-ca'] !== unde
  		const remoteExtensionHostAgentServer = await getRemoteExtensionHostAgentServer();
  		return remoteExtensionHostAgentServer.handleRequest(req, res);
  	});
