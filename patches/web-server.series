@@ -22,17 +22,10 @@ common/proposed-api.diff
 common/remove-unused-dependencies.diff
 common/build-tool-adjustments.diff
 common/integration.diff
-common/override-electron.diff
-common/override-postcss.diff
 common/guard-default-account-config.diff
-common/override-follow-redirects.diff
 common/override-uuid-ghsa-w5hq.diff
-common/finding-override-ip-address.diff
 common/skip-mangling-for-dev-builds.diff
-common/finding-override-axios.diff
 common/finding-override-ws.diff
-common/finding-override-anthropic-sdk.diff
-common/finding-override-github-copilot.diff
 web-server/suppress-known-errors-build-integration.diff
 web-server/local-storage.diff
 web-server/base-path.diff
@@ -43,9 +36,4 @@ web-server/embedding-events.diff
 web-server/proxy-uri.diff
 web-server/display-language.diff
 web-server/signature-verification.diff
-common/finding-override-shell-quote.diff
 common/finding-override-undici.diff
-common/finding-override-follow-redirects.diff
-common/finding-override-zod.diff
-common/finding-override-form-data.diff
-common/update-nodejs.diff
