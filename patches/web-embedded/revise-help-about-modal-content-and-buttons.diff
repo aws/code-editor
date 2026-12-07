@@ -4,24 +4,11 @@ Removes the Copy button from the About modal, leaving only OK. Passes
 the display details as the copy text instead of a separate formatted
 string, and simplifies the dialog handler to not track button selection.
 
-Index: code-editor-src/src/vs/workbench/browser/parts/dialogs/dialog.web.contribution.ts
+Index: code-editor-src-we/src/vs/workbench/browser/parts/dialogs/dialogHandler.ts
 ===================================================================
---- code-editor-src.orig/src/vs/workbench/browser/parts/dialogs/dialog.web.contribution.ts
-+++ code-editor-src/src/vs/workbench/browser/parts/dialogs/dialog.web.contribution.ts
-@@ -59,7 +59,7 @@ export class DialogHandlerContribution e
- 					result = await this.impl.value.prompt(args.prompt);
- 				} else {
- 					const aboutDialogDetails = createBrowserAboutDialogDetails(this.productService);
--					await this.impl.value.about(aboutDialogDetails.title, aboutDialogDetails.details, aboutDialogDetails.detailsToCopy);
-+					await this.impl.value.about(aboutDialogDetails.title, aboutDialogDetails.details, aboutDialogDetails.details);
- 				}
- 			} catch (error) {
- 				result = error;
-Index: code-editor-src/src/vs/workbench/browser/parts/dialogs/dialogHandler.ts
-===================================================================
---- code-editor-src.orig/src/vs/workbench/browser/parts/dialogs/dialogHandler.ts
-+++ code-editor-src/src/vs/workbench/browser/parts/dialogs/dialogHandler.ts
-@@ -73,22 +73,17 @@ export class BrowserDialogHandler extend
+--- code-editor-src-we.orig/src/vs/workbench/browser/parts/dialogs/dialogHandler.ts
++++ code-editor-src-we/src/vs/workbench/browser/parts/dialogs/dialogHandler.ts
+@@ -74,22 +74,17 @@ export class BrowserDialogHandler extend
  		return { confirmed: button === 0, checkboxChecked, values };
  	}
  
@@ -46,11 +33,11 @@ Index: code-editor-src/src/vs/workbench/browser/parts/dialogs/dialogHandler.ts
 -		}
  	}
  
- 	private async doShow(type: Severity | DialogType | undefined, message: string, buttons?: string[], detail?: string, cancelId?: number, checkbox?: ICheckbox, inputs?: IInputElement[], customOptions?: ICustomDialogOptions, token?: CancellationToken): Promise<IDialogResult> {
-Index: code-editor-src/src/vs/workbench/browser/parts/dialogs/dialog.ts
+ 	/** Default link handler for Markdown rendered within a dialog, see {@link openLinkFromMarkdown}. */
+Index: code-editor-src-we/src/vs/workbench/browser/parts/dialogs/dialog.ts
 ===================================================================
---- code-editor-src.orig/src/vs/workbench/browser/parts/dialogs/dialog.ts
-+++ code-editor-src/src/vs/workbench/browser/parts/dialogs/dialog.ts
+--- code-editor-src-we.orig/src/vs/workbench/browser/parts/dialogs/dialog.ts
++++ code-editor-src-we/src/vs/workbench/browser/parts/dialogs/dialog.ts
 @@ -6,7 +6,6 @@
  import { EventHelper } from '../../../../base/browser/dom.js';
  import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
@@ -59,11 +46,10 @@ Index: code-editor-src/src/vs/workbench/browser/parts/dialogs/dialog.ts
  import { localize } from '../../../../nls.js';
  import { IHostService } from '../../../services/host/browser/host.js';
  import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-@@ -45,24 +44,14 @@ export function createWorkbenchDialogOpt
- 	};
+@@ -53,22 +52,13 @@ export function createWorkbenchDialogOpt
  }
  
--export function createBrowserAboutDialogDetails(productService: IProductService): { title: string; details: string; detailsToCopy: string } {
+ export function createBrowserAboutDialogDetails(productService: IProductService): { title: string; details: string; detailsToCopy: string } {
 -	const detailString = (useAgo: boolean): string => {
 -		return localize('aboutDetail',
 -			"Code Editor Version: {0}\nCode - OSS Version: {1}\nDate: {2}\nBrowser: {3}",
@@ -76,16 +62,14 @@ Index: code-editor-src/src/vs/workbench/browser/parts/dialogs/dialog.ts
 -
 -	const details = detailString(true);
 -	const detailsToCopy = detailString(false);
-+export function createBrowserAboutDialogDetails(productService: IProductService): { title: string; details: string } {
 +	const details = localize('aboutDetail',
 +		"Note: The Lambda Code Editor doesn't include all of the features available in the desktop application. To use features like the terminal and debugger, download your code and use the desktop version.",
 +	);
  
  	return {
  		title: productService.nameLong,
--		details: details,
+ 		details: details,
 -		detailsToCopy: detailsToCopy
-+		details: details
++		detailsToCopy: details
  	};
  }
- 
