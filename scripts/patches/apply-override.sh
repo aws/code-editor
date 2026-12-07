@@ -18,6 +18,11 @@
 #
 # For nested: nested:PARENT:PACKAGE=VERSION
 #
+# In a pnpm workspace (pnpm-workspace.yaml next to FILE), global and nested
+# write the `overrides:` of pnpm-workspace.yaml instead, which apply to every
+# workspace member. PACKAGE can carry a selector: 'global:pkg@^2=^2.3.2'
+# overrides pkg only where a 2.x version is requested.
+#
 # This script is called by prepare-src.sh during rebase to regenerate
 # @generated patches that fail to apply after an upstream Code-OSS bump.
 #
@@ -85,6 +90,49 @@ parse_spec() {
 }
 
 # ---------------------------------------------------------------------------
+# File an override writes: the pnpm-workspace.yaml next to FILE for global
+# and nested overrides in a pnpm workspace, else FILE itself
+# ---------------------------------------------------------------------------
+override_target() {
+    local file="$1"
+    local strategy="$2"
+    local workspace
+    workspace="$(dirname "$file")/pnpm-workspace.yaml"
+    workspace="${workspace#./}"
+
+    if [[ "$strategy" == "global" || "$strategy" == "nested" ]] && [[ -f "${PATCHED_SRC}/${workspace}" ]]; then
+        echo "$workspace"
+    else
+        echo "$file"
+    fi
+}
+
+# ---------------------------------------------------------------------------
+# Set KEY: VALUE in the overrides: block of a pnpm-workspace.yaml (replaces
+# the key, or appends it at the end of the block), writing ${abs_path}.tmp
+# ---------------------------------------------------------------------------
+set_pnpm_override() {
+    local abs_path="$1"
+    local key="$2"
+    local value="$3"
+    # Quote keys that YAML would misread (scopes, selectors, parent>child)
+    local quoted="'${key}'"
+    [[ "$key" =~ ^[A-Za-z0-9._-]+$ ]] && quoted="$key"
+
+    awk -v raw="  ${key}: " -v q="  ${quoted}: " -v value="$value" '
+        function add() { if (block && !done) { print q value; done = 1 } }
+        /^overrides:/ { print; block = 1; next }
+        block && /^  / {
+            if (index($0, raw) == 1) { print raw value; done = 1; next }
+            if (index($0, q) == 1) { print q value; done = 1; next }
+            print; next
+        }
+        { add(); block = 0; print }
+        END { add(); if (!done) { print "overrides:"; print q value } }
+    ' "$abs_path" > "${abs_path}.tmp"
+}
+
+# ---------------------------------------------------------------------------
 # Apply a single override to a package.json using jq
 # ---------------------------------------------------------------------------
 apply_override() {
@@ -98,6 +146,17 @@ apply_override() {
     if [[ ! -f "$abs_path" ]]; then
         echo "Error: ${file} not found in code-editor-src/" >&2
         exit 1
+    fi
+
+    local target
+    target=$(override_target "$file" "$strategy")
+    if [[ "$target" != "$file" ]]; then
+        local key="$package"
+        [[ "$strategy" == "nested" ]] && key="${parent}>${package}"
+        set_pnpm_override "${PATCHED_SRC}/${target}" "$key" "$version"
+        mv "${PATCHED_SRC}/${target}.tmp" "${PATCHED_SRC}/${target}"
+        echo "  Applied: ${target} ${strategy}:${package}=${version}"
+        return
     fi
 
     case "$strategy" in
@@ -146,7 +205,10 @@ build_metadata() {
         parse_spec "$o"
         [[ "$SPEC_STRATEGY" == "direct-dev" ]] && continue
 
-        local pkg_key="${SPEC_PACKAGE}@${SPEC_VERSION}"
+        # Drop a pnpm selector (pkg@^2) from the package name
+        local name="$SPEC_PACKAGE"
+        [[ "${name:1}" == *@* ]] && name="${name%@*}"
+        local pkg_key="${name}@${SPEC_VERSION}"
         if [[ -z "${seen_pkg[$pkg_key]:-}" ]]; then
             seen_pkg[$pkg_key]=1
             echo "@override-package: ${pkg_key}"
@@ -191,7 +253,7 @@ fi
 # Track and apply each override
 for o in "${OVERRIDES[@]}"; do
     parse_spec "$o"
-    quilt add "$SPEC_FILE" 2>/dev/null || true
+    quilt add "$(override_target "$SPEC_FILE" "$SPEC_STRATEGY")" 2>/dev/null || true
     apply_override "$SPEC_FILE" "$SPEC_STRATEGY" "$SPEC_PARENT" "$SPEC_PACKAGE" "$SPEC_VERSION"
 done
 
