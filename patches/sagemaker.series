@@ -25,6 +25,7 @@ common/remove-unused-dependencies.diff
 common/build-tool-adjustments.diff
 common/integration.diff
 common/guard-default-account-config.diff
+common/fix-duplicate-extension-on-trust.diff
 common/override-uuid-ghsa-w5hq.diff
 web-server/suppress-known-errors-build-integration.diff
 web-server/local-storage.diff
