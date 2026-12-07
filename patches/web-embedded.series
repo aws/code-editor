@@ -65,14 +65,8 @@ web-embedded/enable-ts-features.diff
 web-embedded/disable-accounts-and-profiles.diff
 web-embedded/disable-file-actions.diff
 common/finding-override-shell-quote.diff
-common/fix-credential-provider-host-match.diff
-common/fix-snippets-path-traversal.diff
-common/fix-remote-hosts-loopback.diff
 common/finding-override-undici.diff
 common/finding-override-follow-redirects.diff
 common/finding-override-zod.diff
 common/finding-override-form-data.diff
-common/fix-copilot-debug-override-user-scope.diff
-common/fix-config-nested-restricted-settings.diff
-common/fix-workspace-trust-enabled-non-boolean.diff
 common/update-nodejs.diff
