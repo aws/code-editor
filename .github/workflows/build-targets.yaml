@@ -69,18 +69,22 @@ jobs:
             exit 1
           fi
       
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: code-editor-src/package.json
+
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: '22'
-          check-latest: true
-          cache: 'npm'
-          cache-dependency-path: 'code-editor-src/package-lock.json'
-      
+          node-version-file: 'code-editor-src/.nvmrc'
+          cache: 'pnpm'
+          cache-dependency-path: 'code-editor-src/pnpm-lock.yaml'
+
       - name: Install code editor dependencies
         run: |
           cd code-editor-src
-          echo "Installing dependencies" && npm ci
+          echo "Installing dependencies" && pnpm install --frozen-lockfile
       
       - name: Build artifacts
         env:
