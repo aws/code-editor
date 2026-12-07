@@ -270,13 +270,6 @@ jobs:
             fi
           done
           
-      - name: Upload prepared source as artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: ${{ github.run_id }}-prepared-source-${{ matrix.target }}
-          path: code-editor-src/
-          retention-days: 1
-          
       - name: Commit package-lock overrides
         env:
           TARGET: ${{ matrix.target }}
@@ -306,44 +299,30 @@ jobs:
       - name: Setup environment
         run: |
           sudo apt-get update
-          sudo apt-get install -y jq
+          sudo apt-get install -y jq quilt libxml2-utils
           npm i -g license-checker
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: '22'
-          check-latest: true
-          
       - name: Checkout code
         uses: actions/checkout@v6
         with:
           ref: ${{ needs.update-automation.outputs.staging-branch }}
           fetch-depth: 0
           submodules: true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: third-party-src/.nvmrc
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: third-party-src/package.json
           
       - name: Configure git
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          
-      - name: Download prepared sources from artifacts
-        uses: actions/download-artifact@v7
-        with:
-          pattern: ${{ github.run_id }}-prepared-source-*
-          merge-multiple: false
-          
-      - name: Organize downloaded sources
-        run: |
-          for target in code-editor-server code-editor-sagemaker-server code-editor-web-embedded code-editor-web-embedded-with-terminal; do
-            if [[ -d "$GITHUB_RUN_ID-prepared-source-$target" ]]; then
-              mv "$GITHUB_RUN_ID-prepared-source-$target" "code-editor-src-$target"
-              echo "Organized prepared source for $target"
-            else
-              echo "Missing prepared source artifact for target: $target"
-              exit 1
-            fi
-          done
           
       - name: Update excluded packages
         env:
@@ -353,7 +332,8 @@ jobs:
           
       - name: Generate unified OSS attribution
         run: |
-          ./scripts/generate-oss-attribution.sh --command generate_unified_oss_attribution
+          # Prepares each target again, with the pnpm-lock.yaml overrides the build jobs pushed
+          ./scripts/generate-oss-attribution.sh --command generate_unified_oss_attribution --prepare-sources
           
       - name: Commit OSS attribution
         env:
