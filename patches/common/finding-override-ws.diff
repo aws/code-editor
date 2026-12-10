@@ -1,46 +1,32 @@
-Override ws to ^8.23.0 and nested chrome-remote-interface ws to ^7.5.11.
+Override ws to ^8.23.0.
 Remove when upstream Code-OSS updates ws to >= 8.23.0.
 
-@generated
-@generator: scripts/patches/apply-override.sh --patch common/finding-override-ws.diff --override 'direct:ws=^8.23.0' --override 'remote/package.json@direct:ws=^8.23.0' --override 'nested:chrome-remote-interface:ws=^7.5.11'
+Hand-maintained: pnpm overrides live in pnpm-workspace.yaml (apply-override.sh does not support pnpm yet).
 @override-package: ws@^8.23.0
-@override-package: ws@^7.5.11
 
 Index: code-editor-src/package.json
 ===================================================================
 --- code-editor-src.orig/package.json
 +++ code-editor-src/package.json
-@@ -138,7 +138,7 @@
+@@ -168,7 +168,7 @@
      "vscode-oniguruma": "1.7.0",
      "vscode-regexpp": "^3.1.0",
-     "vscode-textmate": "^9.3.2",
+     "vscode-textmate": "^9.4.0",
 -    "ws": "^8.19.0",
 +    "ws": "^8.23.0",
-     "yauzl": "^3.0.0",
-     "yazl": "^2.4.3"
-   },
-@@ -255,7 +255,10 @@
-     "follow-redirects": "^1.16.1",
-     "uuid": "^14.0.0",
-     "ip-address": "^10.3.1",
--    "axios": "^1.18.0"
-+    "axios": "^1.18.0",
-+    "chrome-remote-interface": {
-+      "ws": "^7.5.11"
-+    }
-   },
-   "repository": {
-     "type": "git",
+     "yauzl": "^3.3.1",
+     "yazl": "^2.4.3",
+     "zod": "^4.4.3"
 Index: code-editor-src/remote/package.json
 ===================================================================
 --- code-editor-src.orig/remote/package.json
 +++ code-editor-src/remote/package.json
-@@ -43,7 +43,7 @@
+@@ -58,7 +58,7 @@
      "vscode-oniguruma": "1.7.0",
      "vscode-regexpp": "^3.1.0",
-     "vscode-textmate": "^9.3.2",
+     "vscode-textmate": "^9.4.0",
 -    "ws": "^8.19.0",
 +    "ws": "^8.23.0",
-     "yauzl": "^3.0.0",
-     "yazl": "^2.4.3"
-   },
+     "yauzl": "^3.3.1",
+     "yazl": "^2.4.3",
+     "zod": "^4.4.3"

@@ -7,7 +7,7 @@ Index: code-editor-src/src/vs/workbench/contrib/preferences/browser/settingsLayo
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/contrib/preferences/browser/settingsLayout.ts
 +++ code-editor-src/src/vs/workbench/contrib/preferences/browser/settingsLayout.ts
-@@ -370,11 +370,6 @@ export const tocData: ITOCEntry<string>
+@@ -369,11 +369,6 @@ export const tocData: ITOCEntry<string>
  					settings: ['notebook.*', 'interactiveWindow.*']
  				},
  				{

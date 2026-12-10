@@ -17,7 +17,7 @@ Index: code-editor-src/src/vs/workbench/contrib/webview/browser/pre/index.html
  
  	<!-- Disable pinch zooming -->
  	<meta name="viewport"
-@@ -323,12 +323,23 @@
+@@ -342,12 +342,23 @@
  			}
  
  			async signalReady() {
@@ -34,7 +34,7 @@ Index: code-editor-src/src/vs/workbench/contrib/webview/browser/pre/index.html
 +
  				const start = (/** @type {string} */ parentOrigin) => {
  					perfMark('signalingReady');
- 					window.parent.postMessage({ target: ID, channel: 'webview-ready', data: {} }, parentOrigin, [this.channel.port2]);
+ 					invoke(sendToParent, window.parent, { target: ID, channel: 'webview-ready', data: { keyEventToken, mountId: searchParams.get('mountId') } }, parentOrigin, [this.channel.port2]);
  				};
  
 -				const parentOrigin = searchParams.get('parentOrigin');
@@ -42,7 +42,7 @@ Index: code-editor-src/src/vs/workbench/contrib/webview/browser/pre/index.html
  
  				const hostname = location.hostname;
  
-@@ -337,6 +348,12 @@
+@@ -356,6 +367,12 @@
  					throw new Error(`'crypto.subtle' is not available so webviews will not work. This is likely because the editor is not running in a secure context (https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts).`);
  				}
  
@@ -55,7 +55,7 @@ Index: code-editor-src/src/vs/workbench/contrib/webview/browser/pre/index.html
  				// Here the `parentOriginHash()` function from `src/vs/workbench/common/webview.ts` is inlined
  				// compute a sha-256 composed of `parentOrigin` and `salt` converted to base 32
  				let parentOriginHash;
-@@ -358,7 +375,7 @@
+@@ -377,7 +394,7 @@
  					return start(parentOrigin);
  				}
  

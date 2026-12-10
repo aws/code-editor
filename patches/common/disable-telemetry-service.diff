@@ -13,7 +13,7 @@ Index: code-editor-src/src/vs/platform/telemetry/common/telemetryService.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/platform/telemetry/common/telemetryService.ts
 +++ code-editor-src/src/vs/platform/telemetry/common/telemetryService.ts
-@@ -296,7 +296,7 @@ configurationRegistry.registerConfigurat
+@@ -336,7 +336,7 @@ configurationRegistry.registerConfigurat
  	'properties': {
  		[TELEMETRY_SETTING_ID]: {
  			'type': 'string',
@@ -22,7 +22,7 @@ Index: code-editor-src/src/vs/platform/telemetry/common/telemetryService.ts
  			'enumDescriptions': [
  				localize('telemetry.telemetryLevel.default', "Sends usage data, errors, and crash reports."),
  				localize('telemetry.telemetryLevel.error', "Sends general error telemetry and crash reports."),
-@@ -304,7 +304,7 @@ configurationRegistry.registerConfigurat
+@@ -344,7 +344,7 @@ configurationRegistry.registerConfigurat
  				localize('telemetry.telemetryLevel.off', "Disables all product telemetry.")
  			],
  			'markdownDescription': getTelemetryLevelSettingDescription(),
@@ -31,7 +31,7 @@ Index: code-editor-src/src/vs/platform/telemetry/common/telemetryService.ts
  			'restricted': true,
  			'scope': ConfigurationScope.APPLICATION,
  			'tags': ['usesOnlineServices', 'telemetry'],
-@@ -356,7 +356,7 @@ configurationRegistry.registerConfigurat
+@@ -396,7 +396,7 @@ configurationRegistry.registerConfigurat
  				!product.privacyStatementUrl ?
  					localize('telemetry.enableTelemetry', "Enable diagnostic data to be collected. This helps us to better understand how {0} is performing and where improvements need to be made.", product.nameLong) :
  					localize('telemetry.enableTelemetryMd', "Enable diagnostic data to be collected. This helps us to better understand how {0} is performing and where improvements need to be made. [Read more]({1}) about what we collect and our privacy statement.", product.nameLong, product.privacyStatementUrl),
@@ -53,13 +53,13 @@ Index: code-editor-src/src/vs/platform/telemetry/common/1dsAppender.ts
 +const endpointUrl = 'https://0.0.0.0/OneCollector/1.0';
 +const endpointHealthUrl = 'https://0.0.0.0/ping';
  
- async function getClient(instrumentationKey: string, addInternalFlag?: boolean, xhrOverride?: IXHROverride): Promise<IAppInsightsCore> {
- 	// eslint-disable-next-line local/code-amd-node-module
+ /** Fills in the envelope fields every event needs, including the internal-only routing flag. */
+ export function applyEnvelopeDefaults(envelope: ITelemetryItem, isInternalMachine: boolean | undefined): void {
 Index: code-editor-src/src/vs/workbench/electron-browser/desktop.contribution.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/electron-browser/desktop.contribution.ts
 +++ code-editor-src/src/vs/workbench/electron-browser/desktop.contribution.ts
-@@ -344,7 +344,7 @@ import product from '../../platform/prod
+@@ -347,7 +347,7 @@ import product from '../../platform/prod
  			'telemetry.enableCrashReporter': {
  				'type': 'boolean',
  				'description': localize('telemetry.enableCrashReporting', "Enable crash reports to be collected. This helps us improve stability. \nThis option requires restart to take effect."),

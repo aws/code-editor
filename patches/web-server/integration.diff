@@ -23,7 +23,7 @@ Index: code-editor-src/product.json
  	"nameShort": "Code Editor",
  	"nameLong": "Code Editor",
  	"applicationName": "code",
-@@ -150,7 +160,10 @@
+@@ -161,7 +171,10 @@
  		"https://console.amazonaws-us-gov.com",
  		"https://console.amazonaws.cn",
  		"https://aws.amazon.com",
@@ -39,7 +39,7 @@ Index: code-editor-src/src/vs/workbench/contrib/welcomeGettingStarted/browser/ge
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.ts
 +++ code-editor-src/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.ts
-@@ -921,8 +921,8 @@ export class GettingStartedPage extends
+@@ -949,8 +949,8 @@ export class GettingStartedPage extends
  		}));
  
  		const header = $('.header', {},
@@ -54,7 +54,7 @@ Index: code-editor-src/src/vs/nls.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/nls.ts
 +++ code-editor-src/src/vs/nls.ts
-@@ -47,6 +47,7 @@ function _format(message: string, args:
+@@ -48,6 +48,7 @@ function _format(message: string, args:
  		// FF3B and FF3D is the Unicode zenkaku representation for [ and ]
  		result = '\uFF3B' + result.replace(/[aouei]/g, '$&$&') + '\uFF3D';
  	}
@@ -81,7 +81,7 @@ Index: code-editor-src/extensions/git/package.nls.json
 ===================================================================
 --- code-editor-src.orig/extensions/git/package.nls.json
 +++ code-editor-src/extensions/git/package.nls.json
-@@ -257,7 +257,7 @@
+@@ -258,7 +258,7 @@
  		"message": "List of git commands (ex: commit, push) that would have their `stdout` logged to the [git output](command:git.showOutput). If the git command has a client-side hook configured, the client-side hook's `stdout` will also be logged to the [git output](command:git.showOutput).",
  		"comment": [
  			"{Locked='](command:git.showOutput'}",
@@ -90,7 +90,7 @@ Index: code-editor-src/extensions/git/package.nls.json
  			"Please make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"
  		]
  	},
-@@ -285,8 +285,8 @@
+@@ -286,8 +286,8 @@
  	"config.untrackedChanges.hidden": "Untracked changes are hidden and excluded from several actions.",
  	"config.requireGitUserConfig": "Controls whether to require explicit Git user configuration or allow Git to guess if missing.",
  	"config.showCommitInput": "Controls whether to show the commit input in the Git source control panel.",
@@ -101,7 +101,7 @@ Index: code-editor-src/extensions/git/package.nls.json
  	"config.timeline.showAuthor": "Controls whether to show the commit author in the Timeline view.",
  	"config.timeline.showUncommitted": "Controls whether to show uncommitted changes in the Timeline view.",
  	"config.timeline.date": "Controls which date to use for items in the Timeline view.",
-@@ -356,7 +356,7 @@
+@@ -357,7 +357,7 @@
  			"{Locked='](command:workbench.action.reloadWindow'}",
  			"{Locked='](command:git.showOutput'}",
  			"{Locked='](command:workbench.extensions.search?%22%40category%3A%5C%22scm%20providers%5C%22%22'}",
@@ -110,7 +110,7 @@ Index: code-editor-src/extensions/git/package.nls.json
  			"Please make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"
  		]
  	},
-@@ -366,7 +366,7 @@
+@@ -367,7 +367,7 @@
  			"{Locked='](command:workbench.action.reloadWindow'}",
  			"{Locked='](command:git.showOutput'}",
  			"{Locked='](command:workbench.extensions.search?%22%40category%3A%5C%22scm%20providers%5C%22%22'}",
@@ -119,7 +119,7 @@ Index: code-editor-src/extensions/git/package.nls.json
  			"Please make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"
  		]
  	},
-@@ -376,7 +376,7 @@
+@@ -377,7 +377,7 @@
  			"{Locked='](command:workbench.action.reloadWindow'}",
  			"{Locked='](command:git.showOutput'}",
  			"{Locked='](command:workbench.extensions.search?%22%40category%3A%5C%22scm%20providers%5C%22%22'}",
@@ -128,7 +128,7 @@ Index: code-editor-src/extensions/git/package.nls.json
  			"Please make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"
  		]
  	},
-@@ -388,42 +388,42 @@
+@@ -389,42 +389,42 @@
  		]
  	},
  	"view.workbench.scm.disabled": {
@@ -181,7 +181,7 @@ Index: code-editor-src/extensions/git/package.nls.json
  			"Please make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"
  		]
  	},
-@@ -438,7 +438,7 @@
+@@ -440,7 +440,7 @@
  		"comment": [
  			"{Locked='](command:git.openRepositoriesInParentFolders'}",
  			"{Locked='](command:workbench.action.openSettings?%5B%22git.openRepositoryInParentFolders%22%5D'}",
@@ -190,7 +190,7 @@ Index: code-editor-src/extensions/git/package.nls.json
  			"Please make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"
  		]
  	},
-@@ -447,7 +447,7 @@
+@@ -449,7 +449,7 @@
  		"comment": [
  			"{Locked='](command:git.openRepositoriesInParentFolders'}",
  			"{Locked='](command:workbench.action.openSettings?%5B%22git.openRepositoryInParentFolders%22%5D'}",
@@ -199,7 +199,7 @@ Index: code-editor-src/extensions/git/package.nls.json
  			"Please make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"
  		]
  	},
-@@ -455,7 +455,7 @@
+@@ -457,7 +457,7 @@
  		"message": "The detected Git repository is potentially unsafe as the folder is owned by someone other than the current user.\n[Manage Unsafe Repositories](command:git.manageUnsafeRepositories)\nTo learn more about unsafe repositories [read our docs](https://aka.ms/vscode-git-unsafe-repository).",
  		"comment": [
  			"{Locked='](command:git.manageUnsafeRepositories'}",
@@ -208,7 +208,7 @@ Index: code-editor-src/extensions/git/package.nls.json
  			"Please make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"
  		]
  	},
-@@ -463,23 +463,23 @@
+@@ -465,23 +465,23 @@
  		"message": "The detected Git repositories are potentially unsafe as the folders are owned by someone other than the current user.\n[Manage Unsafe Repositories](command:git.manageUnsafeRepositories)\nTo learn more about unsafe repositories [read our docs](https://aka.ms/vscode-git-unsafe-repository).",
  		"comment": [
  			"{Locked='](command:git.manageUnsafeRepositories'}",
@@ -237,7 +237,7 @@ Index: code-editor-src/extensions/git/package.nls.json
  			"Please make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"
  		]
  	},
-@@ -487,9 +487,9 @@
+@@ -489,9 +489,9 @@
  		"message": "You can clone a repository locally.\n[Clone Repository](command:git.clone 'Clone a repository once the Git extension has activated')",
  		"comment": [
  			"{Locked='](command:git.clone'}",
@@ -253,7 +253,7 @@ Index: code-editor-src/src/vs/workbench/contrib/welcomeGettingStarted/common/get
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/contrib/welcomeGettingStarted/common/gettingStartedContent.ts
 +++ code-editor-src/src/vs/workbench/contrib/welcomeGettingStarted/common/gettingStartedContent.ts
-@@ -287,8 +287,8 @@ export const walkthroughs: GettingStarte
+@@ -277,8 +277,8 @@ export const walkthroughs: GettingStarte
  
  	{
  		id: 'SetupWeb',
@@ -268,11 +268,10 @@ Index: code-editor-src/src/vs/workbench/workbench.common.main.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/workbench.common.main.ts
 +++ code-editor-src/src/vs/workbench/workbench.common.main.ts
-@@ -370,8 +370,6 @@ import './contrib/surveys/browser/langua
+@@ -410,7 +410,6 @@ import './contrib/surveys/browser/langua
  
  // Welcome
  import './contrib/welcomeGettingStarted/browser/gettingStarted.contribution.js';
--import './contrib/welcomeAgentSessions/browser/agentSessionsWelcome.contribution.js';
 -import './contrib/welcomeWalkthrough/browser/walkThrough.contribution.js';
  import './contrib/welcomeViews/common/viewsWelcome.contribution.js';
  import './contrib/welcomeViews/common/newFile.contribution.js';

@@ -8,7 +8,7 @@ Index: code-editor-src/src/vs/workbench/services/extensions/worker/webWorkerExte
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html
 +++ code-editor-src/src/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html
-@@ -79,8 +79,8 @@
+@@ -88,8 +88,8 @@
  			if (event.origin !== parentOrigin || event.data.type !== bootstrapNlsType) {
  				return;
  			}
@@ -19,7 +19,7 @@ Index: code-editor-src/src/vs/workbench/services/extensions/worker/webWorkerExte
  		};
  
  		window.parent.postMessage({
-@@ -89,26 +89,13 @@
+@@ -98,26 +98,13 @@
  		}, '*');
  	}
  
@@ -48,7 +48,7 @@ Index: code-editor-src/src/vs/workbench/services/extensions/worker/webWorkerExte
  			const nestedWorkers = new Map();
  
  			worker.onmessage = (event) => {
-@@ -127,6 +114,8 @@
+@@ -136,6 +123,8 @@
  						nestedWorkers.get(id).terminate();
  						nestedWorkers.delete(id);
  					}

@@ -4,6 +4,10 @@ Sets update mode to 'none', disables background updates, release notes,
 natural language settings search, and experiments. Prevents the editor
 from contacting Microsoft online services out of the box.
 
+Also defaults markdown.experimental.richLinks.enabled to false and does not
+register the GitHub link presentation contribution, so links to GitHub in
+Markdown and chat do not trigger api.github.com lookups or a sign-in prompt.
+
 Index: code-editor-src/src/vs/platform/update/common/update.config.contribution.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/platform/update/common/update.config.contribution.ts
@@ -15,7 +19,7 @@ Index: code-editor-src/src/vs/platform/update/common/update.config.contribution.
 -			default: 'default',
 +			default: 'none',
  			scope: ConfigurationScope.APPLICATION,
- 			description: localize('updateMode', "Configure whether you receive automatic updates. Requires a restart after change. The updates are fetched from a Microsoft online service."),
+ 			description: localize('updateMode', "Configure whether you receive automatic updates. The updates are fetched from a Microsoft online service."),
  			tags: ['usesOnlineServices'],
 @@ -65,7 +65,7 @@ configurationRegistry.registerConfigurat
  		},
@@ -26,7 +30,7 @@ Index: code-editor-src/src/vs/platform/update/common/update.config.contribution.
  			scope: ConfigurationScope.APPLICATION,
  			title: localize('enableWindowsBackgroundUpdatesTitle', "Enable Background Updates"),
  			description: localize('enableWindowsBackgroundUpdates', "Enable to download and install new VS Code versions in the background."),
-@@ -73,7 +73,7 @@ configurationRegistry.registerConfigurat
+@@ -102,7 +102,7 @@ configurationRegistry.registerConfigurat
  		},
  		'update.showReleaseNotes': {
  			type: 'boolean',
@@ -34,12 +38,12 @@ Index: code-editor-src/src/vs/platform/update/common/update.config.contribution.
 +			default: false,
  			scope: ConfigurationScope.APPLICATION,
  			description: localize('showReleaseNotes', "Show Release Notes after an update. The Release Notes are fetched from a Microsoft online service."),
- 			tags: ['usesOnlineServices']
+ 			tags: ['usesOnlineServices'],
 Index: code-editor-src/src/vs/workbench/contrib/preferences/common/preferencesContribution.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/contrib/preferences/common/preferencesContribution.ts
 +++ code-editor-src/src/vs/workbench/contrib/preferences/common/preferencesContribution.ts
-@@ -111,7 +111,7 @@ registry.registerConfiguration({
+@@ -117,7 +117,7 @@ registry.registerConfiguration({
  		'workbench.settings.enableNaturalLanguageSearch': {
  			'type': 'boolean',
  			'description': nls.localize('enableNaturalLanguageSettingsSearch', "Controls whether to enable the natural language search mode for settings. The natural language search is provided by a Microsoft online service."),
@@ -52,7 +56,7 @@ Index: code-editor-src/src/vs/workbench/services/assignment/common/assignmentSer
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/services/assignment/common/assignmentService.ts
 +++ code-editor-src/src/vs/workbench/services/assignment/common/assignmentService.ts
-@@ -329,7 +329,7 @@ registry.registerConfiguration({
+@@ -766,7 +766,7 @@ registry.registerConfiguration({
  		'workbench.enableExperiments': {
  			'type': 'boolean',
  			'description': localize('workbench.enableExperiments', "Fetches experiments to run from a Microsoft online service."),
@@ -61,3 +65,27 @@ Index: code-editor-src/src/vs/workbench/services/assignment/common/assignmentSer
  			'scope': ConfigurationScope.APPLICATION,
  			'restricted': true,
  			'tags': ['usesOnlineServices']
+Index: code-editor-src/extensions/markdown-language-features/package.json
+===================================================================
+--- code-editor-src.orig/extensions/markdown-language-features/package.json
++++ code-editor-src/extensions/markdown-language-features/package.json
+@@ -1629,7 +1629,7 @@
+         "properties": {
+           "markdown.experimental.richLinks.enabled": {
+             "type": "boolean",
+-            "default": true,
++            "default": false,
+             "description": "%configuration.markdown.experimental.richLinks.enabled%",
+             "scope": "window",
+             "tags": [
+Index: code-editor-src/src/vs/workbench/contrib/github/browser/githubLinkPresentation.contribution.ts
+===================================================================
+--- code-editor-src.orig/src/vs/workbench/contrib/github/browser/githubLinkPresentation.contribution.ts
++++ code-editor-src/src/vs/workbench/contrib/github/browser/githubLinkPresentation.contribution.ts
+@@ -448,4 +448,5 @@ function escapeRegExpCharacters(value: s
+ 	return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+ }
+ 
+-registerWorkbenchContribution2(GitHubLinkPresentationContribution.ID, GitHubLinkPresentationContribution, WorkbenchPhase.AfterRestored);
++// Code Editor: no GitHub link presentations (api.github.com calls, sign-in prompt)
++// registerWorkbenchContribution2(GitHubLinkPresentationContribution.ID, GitHubLinkPresentationContribution, WorkbenchPhase.AfterRestored);

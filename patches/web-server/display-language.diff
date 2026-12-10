@@ -12,16 +12,16 @@ Index: code-editor-src/src/vs/server/node/serverServices.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/server/node/serverServices.ts
 +++ code-editor-src/src/vs/server/node/serverServices.ts
-@@ -11,7 +11,7 @@ import * as path from '../../base/common
- import { IURITransformer } from '../../base/common/uriIpc.js';
+@@ -14,7 +14,7 @@ import { generateUuid } from '../../base
  import { getMachineId, getSqmMachineId, getDevDeviceId } from '../../base/node/id.js';
  import { Promises } from '../../base/node/pfs.js';
+ import { findFreePortFaster } from '../../base/node/ports.js';
 -import { ClientConnectionEvent, IMessagePassingProtocol, IPCServer, StaticRouter } from '../../base/parts/ipc/common/ipc.js';
 +import { ClientConnectionEvent, IMessagePassingProtocol, IPCServer, ProxyChannel, StaticRouter } from '../../base/parts/ipc/common/ipc.js';
  import { ProtocolConstants } from '../../base/parts/ipc/common/ipc.net.js';
  import { IConfigurationService } from '../../platform/configuration/common/configuration.js';
  import { ConfigurationService } from '../../platform/configuration/common/configurationService.js';
-@@ -287,6 +287,9 @@ export async function setupServerService
+@@ -297,6 +297,9 @@ export async function setupServerService
  
  		socketServer.registerChannel('mcpManagement', new McpManagementChannel(mcpManagementService, (ctx: RemoteAgentConnectionContext) => getUriTransformer(ctx.remoteAuthority)));
  
@@ -35,7 +35,7 @@ Index: code-editor-src/src/vs/platform/environment/common/environmentService.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/platform/environment/common/environmentService.ts
 +++ code-editor-src/src/vs/platform/environment/common/environmentService.ts
-@@ -112,7 +112,7 @@ export abstract class AbstractNativeEnvi
+@@ -104,7 +104,7 @@ export abstract class AbstractNativeEnvi
  			return URI.file(join(vscodePortable, 'argv.json'));
  		}
  
@@ -48,7 +48,7 @@ Index: code-editor-src/src/vs/server/node/remoteLanguagePacks.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/server/node/remoteLanguagePacks.ts
 +++ code-editor-src/src/vs/server/node/remoteLanguagePacks.ts
-@@ -3,37 +3,111 @@
+@@ -3,37 +3,112 @@
   *  Licensed under the MIT License. See License.txt in the project root for license information.
   *--------------------------------------------------------------------------------------------*/
  
@@ -59,7 +59,7 @@ Index: code-editor-src/src/vs/server/node/remoteLanguagePacks.ts
  import type { INLSConfiguration } from '../../nls.js';
  import { resolveNLSConfiguration } from '../../base/node/nls.js';
 -import { Promises } from '../../base/node/pfs.js';
--import product from '../../platform/product/common/product.js';
+ import product from '../../platform/product/common/product.js';
  
  const nlsMetadataPath = join(FileAccess.asFileUri('').fsPath);
 -const defaultMessagesFile = join(nlsMetadataPath, 'nls.messages.json');
@@ -82,9 +82,9 @@ Index: code-editor-src/src/vs/server/node/remoteLanguagePacks.ts
  	const cacheKey = `${language}||${userDataPath}`;
  	let result = nlsConfigurationCache.get(cacheKey);
  	if (!result) {
--		result = resolveNLSConfiguration({ userLocale: language, osLocale: language, commit: product.commit, userDataPath, nlsMetadataPath });
+-		result = resolveNLSConfiguration({ userLocale: language, osLocale: language, commit: product.commit, nlsMetadataHash: product.nlsMetadataHash, userDataPath, nlsMetadataPath });
 +		// passing a dummy commit which is required to resolve language packs
-+		result = resolveNLSConfiguration({ userLocale: language, osLocale: language, commit: 'dummy_commit', userDataPath, nlsMetadataPath });
++		result = resolveNLSConfiguration({ userLocale: language, osLocale: language, commit: 'dummy_commit', nlsMetadataHash: product.nlsMetadataHash, userDataPath, nlsMetadataPath });
  		nlsConfigurationCache.set(cacheKey, result);
 +		// If the language pack does not yet exist, it defaults to English, which is
 +		// then cached and you have to restart even if you then install the pack.
@@ -181,7 +181,7 @@ Index: code-editor-src/src/vs/server/node/webClientServer.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/server/node/webClientServer.ts
 +++ code-editor-src/src/vs/server/node/webClientServer.ts
-@@ -25,6 +25,7 @@ import { URI } from '../../base/common/u
+@@ -24,6 +24,7 @@ import { URI } from '../../base/common/u
  import { streamToBuffer } from '../../base/common/buffer.js';
  import { IProductConfiguration } from '../../base/common/product.js';
  import { isString, Mutable } from '../../base/common/types.js';
@@ -189,7 +189,7 @@ Index: code-editor-src/src/vs/server/node/webClientServer.ts
  import { CharCode } from '../../base/common/charCode.js';
  import { IExtensionManifest } from '../../platform/extensions/common/extensions.js';
  import { ICSSDevelopmentService } from '../../platform/cssDev/node/cssDevService.js';
-@@ -390,14 +391,22 @@ export class WebClientServer {
+@@ -454,14 +455,22 @@ export class WebClientServer {
  		};
  
  		const cookies = cookie.parse(req.headers.cookie || '');
@@ -199,7 +199,7 @@ Index: code-editor-src/src/vs/server/node/webClientServer.ts
  		let WORKBENCH_NLS_URL: string;
  		if (!locale.startsWith('en') && this._productService.nlsCoreBaseUrl) {
  			WORKBENCH_NLS_BASE_URL = this._productService.nlsCoreBaseUrl;
- 			WORKBENCH_NLS_URL = `${WORKBENCH_NLS_BASE_URL}${this._productService.commit}/${this._productService.version}/${locale}/nls.messages.js`;
+ 			WORKBENCH_NLS_URL = createNlsUrl(WORKBENCH_NLS_BASE_URL, this._productService.commit, this._productService.version, locale);
  		} else {
 -			WORKBENCH_NLS_URL = ''; // fallback will apply
 +			try {
@@ -213,20 +213,20 @@ Index: code-editor-src/src/vs/server/node/webClientServer.ts
 +			}
  		}
  
- 		const values: { [key: string]: string } = {
+ 		const scriptNonce = createScriptNonce();
 Index: code-editor-src/src/vs/server/node/serverEnvironmentService.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/server/node/serverEnvironmentService.ts
 +++ code-editor-src/src/vs/server/node/serverEnvironmentService.ts
-@@ -16,6 +16,7 @@ import { join } from '../../base/common/
- import { ProtocolConstants } from '../../base/parts/ipc/common/ipc.net.js';
+@@ -30,6 +30,7 @@ export function getRedactedServerParsedA
+ }
  
  export const serverOptions: OptionDescriptions<Required<ServerParsedArgs>> = {
 +	'locale': { type: 'string' },
  
  	/* ----- server setup ----- */
  
-@@ -107,6 +108,7 @@ export const serverOptions: OptionDescri
+@@ -127,6 +128,7 @@ export const serverOptions: OptionDescri
  };
  
  export interface ServerParsedArgs {
@@ -276,7 +276,7 @@ Index: code-editor-src/src/vs/workbench/contrib/extensions/browser/extensionsAct
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/contrib/extensions/browser/extensionsActions.ts
 +++ code-editor-src/src/vs/workbench/contrib/extensions/browser/extensionsActions.ts
-@@ -474,9 +474,6 @@ export class InstallAction extends Exten
+@@ -497,9 +497,6 @@ export class InstallAction extends Exten
  		if (this.extension.isBuiltin) {
  			return;
  		}
@@ -286,7 +286,7 @@ Index: code-editor-src/src/vs/workbench/contrib/extensions/browser/extensionsAct
  		if (this.extension.state !== ExtensionState.Uninstalled) {
  			return;
  		}
-@@ -781,7 +778,7 @@ export abstract class InstallInOtherServ
+@@ -835,7 +832,7 @@ export abstract class InstallInOtherServ
  		}
  
  		if (isLanguagePackExtension(this.extension.local.manifest)) {
@@ -295,7 +295,7 @@ Index: code-editor-src/src/vs/workbench/contrib/extensions/browser/extensionsAct
  		}
  
  		// Prefers to run on UI
-@@ -2284,17 +2281,6 @@ export class SetLanguageAction extends E
+@@ -2374,17 +2371,6 @@ export class SetLanguageAction extends E
  	update(): void {
  		this.enabled = false;
  		this.class = SetLanguageAction.DisabledClass;
@@ -313,7 +313,7 @@ Index: code-editor-src/src/vs/workbench/contrib/extensions/browser/extensionsAct
  	}
  
  	override async run(): Promise<any> {
-@@ -2311,7 +2297,6 @@ export class ClearLanguageAction extends
+@@ -2401,7 +2387,6 @@ export class ClearLanguageAction extends
  	private static readonly DisabledClass = `${this.EnabledClass} disabled`;
  
  	constructor(
@@ -321,7 +321,7 @@ Index: code-editor-src/src/vs/workbench/contrib/extensions/browser/extensionsAct
  		@ILocaleService private readonly localeService: ILocaleService,
  	) {
  		super(ClearLanguageAction.ID, ClearLanguageAction.TITLE.value, ClearLanguageAction.DisabledClass, false);
-@@ -2321,17 +2306,6 @@ export class ClearLanguageAction extends
+@@ -2411,17 +2396,6 @@ export class ClearLanguageAction extends
  	update(): void {
  		this.enabled = false;
  		this.class = ClearLanguageAction.DisabledClass;
@@ -396,7 +396,7 @@ Index: code-editor-src/src/vs/workbench/workbench.web.main.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/workbench.web.main.ts
 +++ code-editor-src/src/vs/workbench/workbench.web.main.ts
-@@ -55,7 +55,7 @@ import './services/host/browser/browserH
+@@ -56,7 +56,7 @@ import './services/host/browser/browserH
  import '../platform/meteredConnection/browser/meteredConnectionService.js';
  import './services/lifecycle/browser/lifecycleService.js';
  import './services/clipboard/browser/clipboardService.js';

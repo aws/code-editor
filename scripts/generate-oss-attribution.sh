@@ -9,6 +9,14 @@ BUILD_DIR="$ROOT_DIR/build"
 OSS_ATTRIBUTION_DIR="$ROOT_DIR/build-tools/oss-attribution"
 OSS_ATTRIBUTION_PKG_DIR="$OSS_ATTRIBUTION_DIR/oss-attribution-generator"
 
+# license-checker finds transitive dependencies only in npm-style (hoisted) node_modules.
+# Native packages are the x64 Linux ones on any host, as the attribution lists them.
+install_dependencies() {
+    local src_dir="$1"
+    (cd "$src_dir" && pnpm install --frozen-lockfile --ignore-scripts --config.node-linker=hoisted \
+        --config.confirm-modules-purge=false --cpu=x64 --os=linux --libc=glibc --libc=musl)
+}
+
 check_excluded_package_licenses() {
     local target="$1"
     local src_dir="$2"
@@ -87,9 +95,7 @@ generate_oss_attribution() {
     # Prepare source for target if specified
     if [ -n "$target" ]; then
         "$ROOT_DIR/scripts/prepare-src.sh" "$target"
-        cd "$BUILD_SRC_DIR"
-        npm ci
-        cd "$ROOT_DIR"
+        install_dependencies "$BUILD_SRC_DIR"
         
         check_unapproved_licenses "$target" "$BUILD_SRC_DIR"
     fi
@@ -136,9 +142,6 @@ generate_unified_oss_attribution() {
             
             "$ROOT_DIR/scripts/prepare-src.sh" "$target"
             mv "$ROOT_DIR/code-editor-src" "$ROOT_DIR/code-editor-src-$target"
-            cd "$ROOT_DIR/code-editor-src-$target"
-            npm ci
-            cd "$ROOT_DIR"
             
             target_dirs+=("$ROOT_DIR/code-editor-src-$target")
         done
@@ -161,8 +164,9 @@ generate_unified_oss_attribution() {
         fi
     fi
     
-    # Check licenses for all targets
+    # Install and check licenses for all targets
     for target in "${targets[@]}"; do
+        install_dependencies "$ROOT_DIR/code-editor-src-$target"
         check_unapproved_licenses "$target" "$ROOT_DIR/code-editor-src-$target"
     done
     

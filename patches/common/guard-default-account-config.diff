@@ -4,13 +4,14 @@ Code Editor replaces the upstream GitHub Copilot defaultChatAgent with a
 minimal Amazon Q configuration that omits provider, providerScopes, and
 other fields unused by Code Editor. Add optional chaining so the default
 account service initializes safely with missing fields instead of
-crashing at startup.
+crashing at startup, and skip initialization when no provider is configured
+instead of waiting for one that never registers.
 
 Index: code-editor-src/src/vs/workbench/services/accounts/browser/defaultAccount.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/services/accounts/browser/defaultAccount.ts
 +++ code-editor-src/src/vs/workbench/services/accounts/browser/defaultAccount.ts
-@@ -93,20 +93,20 @@ function toDefaultAccountConfig(defaultC
+@@ -103,20 +103,20 @@ function toDefaultAccountConfig(defaultC
  		],
  		authenticationProvider: {
  			default: {
@@ -26,18 +27,30 @@ Index: code-editor-src/src/vs/workbench/services/accounts/browser/defaultAccount
 +				name: defaultChatAgent.provider?.enterprise?.name ?? '',
  			},
 -			enterpriseProviderConfig: `${defaultChatAgent.completionsAdvancedSetting}.authProvider`,
--			enterpriseProviderUriSetting: defaultChatAgent.providerUriSetting,
 -			scopes: defaultChatAgent.providerScopes,
 +			enterpriseProviderConfig: `${defaultChatAgent.completionsAdvancedSetting ?? ''}.authProvider`,
-+			enterpriseProviderUriSetting: defaultChatAgent.providerUriSetting ?? '',
 +			scopes: defaultChatAgent.providerScopes ?? [],
  		},
 -		entitlementUrl: defaultChatAgent.entitlementUrl,
 -		tokenEntitlementUrl: defaultChatAgent.tokenEntitlementUrl,
 -		mcpRegistryDataUrl: defaultChatAgent.mcpRegistryDataUrl,
+-		managedSettingsUrl: defaultChatAgent.managedSettingsUrl,
 +		entitlementUrl: defaultChatAgent.entitlementUrl ?? '',
 +		tokenEntitlementUrl: defaultChatAgent.tokenEntitlementUrl ?? '',
 +		mcpRegistryDataUrl: defaultChatAgent.mcpRegistryDataUrl ?? '',
++		managedSettingsUrl: defaultChatAgent.managedSettingsUrl ?? '',
  	};
  }
  
+@@ -450,6 +450,11 @@ export class DefaultAccountProvider exte
+ 			return;
+ 		}
+ 
++		if (!this.defaultAccountConfig.authenticationProvider.default.id) {
++			this.logService.debug('[DefaultAccount] No default account provider configured, skipping initialization');
++			return;
++		}
++
+ 		// Wait until the default account authentication provider is available instead of
+ 		// waiting for all installed extensions to be registered. In desktop remote
+ 		// connections extensions are only registered after the connection is established,

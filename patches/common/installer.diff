@@ -19,15 +19,7 @@ Index: code-editor-src/build/gulpfile.reh.ts
 ===================================================================
 --- code-editor-src.orig/build/gulpfile.reh.ts
 +++ code-editor-src/build/gulpfile.reh.ts
-@@ -36,6 +36,7 @@ import buildfile from './buildfile.ts';
- import { fetchUrls, fetchGithub } from './lib/fetch.ts';
- import { getCopilotExcludeFilter, prepareBuiltInCopilotRipgrepShim } from './lib/copilot.ts';
- import jsonEditor from 'gulp-json-editor';
-+import through from 'through2';
- 
- 
- const rcedit = promisify(rceditCallback);
-@@ -203,6 +204,15 @@ function nodejs(platform: string, arch:
+@@ -188,6 +188,15 @@ function nodejs(platform: string, arch:
  		arch = 'x64';
  	}
  
@@ -40,11 +32,11 @@ Index: code-editor-src/build/gulpfile.reh.ts
 +			.pipe(rename('node'));
 +	}
 +
- 	log(`Downloading node.js ${nodeVersion} ${platform} ${arch} from ${product.nodejsRepository}...`);
+ 	log(`Downloading node.js ${nodeVersion} ${platform} ${arch} from ${nodejsArtifactFeed || 'https://nodejs.org'}...`);
  
  	const glibcPrefix = process.env['VSCODE_NODE_GLIBC'] ?? '';
-@@ -257,7 +267,7 @@ function nodejs(platform: string, arch:
- 	}
+@@ -251,7 +260,7 @@ function fetchNodejs(assetName: string,
+ 	return fetchNodejsFromInternalFeed(nodejsArtifactFeed, assetName, version, checksumSha256);
  }
  
 -function packageTask(type: string, platform: string, arch: string, sourceFolderName: string, destinationFolderName: string) {
@@ -52,7 +44,7 @@ Index: code-editor-src/build/gulpfile.reh.ts
  	const destination = path.join(BUILD_ROOT, destinationFolderName);
  
  	return () => {
-@@ -334,6 +344,7 @@ function packageTask(type: string, platf
+@@ -346,6 +355,7 @@ function packageTask(type: string, platf
  			}));
  
  		const license = gulp.src(['remote/LICENSE'], { base: 'remote', allowEmpty: true });
@@ -60,19 +52,17 @@ Index: code-editor-src/build/gulpfile.reh.ts
  
  		const jsFilter = util.filter(data => !data.isDirectory() && /\.js$/.test(data.path));
  
-@@ -350,7 +361,10 @@ function packageTask(type: string, platf
+@@ -368,7 +378,8 @@ function packageTask(type: string, platf
  			.pipe(jsFilter.restore);
  
  		const nodePath = `.build/node/v${nodeVersion}/${platform}-${arch}`;
 -		const node = gulp.src(`${nodePath}/**`, { base: nodePath, dot: true });
 +		// Do not include Node in slim package
-+		const emptyTask = through.obj();
-+		emptyTask.end();
-+		const node = isSlim ? emptyTask : gulp.src(`${nodePath}/**`, { base: nodePath, dot: true });
++		const node = isSlim ? Readable.from([]) : gulp.src(`${nodePath}/**`, { base: nodePath, dot: true });
  
  		let web: NodeJS.ReadWriteStream[] = [];
  		if (type === 'reh-web') {
-@@ -366,6 +380,7 @@ function packageTask(type: string, platf
+@@ -384,6 +395,7 @@ function packageTask(type: string, platf
  			packageJsonStream,
  			productJsonStream,
  			license,
@@ -80,12 +70,12 @@ Index: code-editor-src/build/gulpfile.reh.ts
  			sources,
  			deps,
  			node,
-@@ -392,20 +407,24 @@ function packageTask(type: string, platf
+@@ -410,20 +422,24 @@ function packageTask(type: string, platf
  					.pipe(rename(`bin/${product.serverApplicationName}.cmd`)),
  			);
  		} else if (platform === 'linux' || platform === 'alpine' || platform === 'darwin') {
 +			const nodePathStr = isSlim ? 'node' : '"$ROOT/node"';
- 			result = es.merge(result,
+ 			result = merge(result,
  				gulp.src(`resources/server/bin/remote-cli/${platform === 'darwin' ? 'code-darwin.sh' : 'code-linux.sh'}`, { base: '.' })
  					.pipe(replace('@@VERSION@@', version))
  					.pipe(replace('@@COMMIT@@', commit || ''))
@@ -105,7 +95,7 @@ Index: code-editor-src/build/gulpfile.reh.ts
  					.pipe(rename(`bin/${product.serverApplicationName}`))
  					.pipe(util.setExecutableBit())
  			);
-@@ -516,6 +535,13 @@ function tweakProductForServerWeb(produc
+@@ -541,6 +557,13 @@ function prepareCopilotRipgrepShimTaskRE
  		['', 'min'].forEach(minified => {
  			const sourceFolderName = `out-vscode-${type}${dashed(minified)}`;
  			const destinationFolderName = `vscode-${type}${dashed(platform)}${dashed(arch)}`;
@@ -115,7 +105,7 @@ Index: code-editor-src/build/gulpfile.reh.ts
 +				util.rimraf(path.join(BUILD_ROOT, slimDestinationFolderName)),
 +				packageTask(type, platform, arch, sourceFolderName, slimDestinationFolderName, true)
 +			));
-+			gulp.task(slimServerTaskCI);
++			task.task(slimServerTaskCI);
  
  			const packageTasks: task.Task[] = [
  				compileNativeExtensionsBuildTask,

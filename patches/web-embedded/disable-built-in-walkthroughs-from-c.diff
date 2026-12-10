@@ -12,7 +12,7 @@ Index: code-editor-src/src/vs/workbench/contrib/welcomeGettingStarted/browser/ge
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.contribution.ts
 +++ code-editor-src/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.contribution.ts
-@@ -43,12 +43,7 @@ registerAction2(class extends Action2 {
+@@ -40,12 +40,7 @@ registerAction2(class extends Action2 {
  			id: 'workbench.action.openWalkthrough',
  			title: localize2('miWelcome', 'Welcome'),
  			category: Categories.Help,
@@ -26,7 +26,7 @@ Index: code-editor-src/src/vs/workbench/contrib/welcomeGettingStarted/browser/ge
  			metadata: {
  				description: localize2('minWelcomeDescription', 'Opens a Walkthrough to help you get started in VS Code.')
  			}
-@@ -127,30 +122,30 @@ Registry.as<IEditorPaneRegistry>(EditorE
+@@ -116,30 +111,30 @@ Registry.as<IEditorPaneRegistry>(EditorE
  
  const category = localize2('welcome', "Welcome");
  
@@ -81,11 +81,11 @@ Index: code-editor-src/src/vs/workbench/contrib/welcomeGettingStarted/browser/ge
  
  CommandsRegistry.registerCommand({
  	id: 'walkthroughs.selectStep',
-@@ -317,17 +312,14 @@ configurationRegistry.registerConfigurat
+@@ -298,16 +293,14 @@ configurationRegistry.registerConfigurat
  		'workbench.startupEditor': {
  			'scope': ConfigurationScope.RESOURCE,
  			'type': 'string',
--			'enum': ['none', 'welcomePage', 'readme', 'newUntitledFile', 'welcomePageInEmptyWorkbench', 'terminal', 'agentSessionsWelcomePage'],
+-			'enum': ['none', 'welcomePage', 'readme', 'newUntitledFile', 'welcomePageInEmptyWorkbench', 'terminal'],
 +			'enum': ['none', 'welcomePage', 'welcomePageInEmptyWorkbench', 'terminal'],
  			'enumDescriptions': [
  				localize({ comment: ['This is the description for a setting. Values surrounded by single quotes are not to be translated.'], key: 'workbench.startupEditor.none' }, "Start without an editor."),
@@ -94,18 +94,12 @@ Index: code-editor-src/src/vs/workbench/contrib/welcomeGettingStarted/browser/ge
 -				localize({ comment: ['This is the description for a setting. Values surrounded by single quotes are not to be translated.'], key: 'workbench.startupEditor.newUntitledFile' }, "Open a new untitled text file (only applies when opening an empty window)."),
  				localize({ comment: ['This is the description for a setting. Values surrounded by single quotes are not to be translated.'], key: 'workbench.startupEditor.welcomePageInEmptyWorkbench' }, "Open the Welcome page when opening an empty workbench."),
  				localize({ comment: ['This is the description for a setting. Values surrounded by single quotes are not to be translated.'], key: 'workbench.startupEditor.terminal' }, "Open a new terminal in the editor area."),
--				localize({ comment: ['This is the description for a setting. Values surrounded by single quotes are not to be translated.'], key: 'workbench.startupEditor.agentSessionsWelcomePage' }, "Open the Agent Sessions Welcome page. Will override the workbench secondary side bar visibility settings."),
  			],
 -			'default': 'welcomePage',
 +			'default': 'none',
  			'description': localize('workbench.startupEditor', "Controls which editor is shown at startup, if none are restored from the previous session."),
- 			'experiment': { mode: 'auto' }
- 		},
-@@ -356,4 +348,3 @@ registerWorkbenchContribution2(StartupPa
- registerWorkbenchContribution2(StartupPageRunnerContribution.ID, StartupPageRunnerContribution, WorkbenchPhase.AfterRestored);
- 
- AccessibleViewRegistry.register(new GettingStartedAccessibleView());
--
+ 			'experiment': { mode: 'auto' },
+ 			agentsWindow: { default: 'none', readOnly: true },
 Index: code-editor-src/src/vs/workbench/contrib/welcomeGettingStarted/common/gettingStartedContent.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/contrib/welcomeGettingStarted/common/gettingStartedContent.ts
@@ -126,7 +120,7 @@ Index: code-editor-src/src/vs/workbench/contrib/welcomeGettingStarted/common/get
  interface IGettingStartedContentProvider {
  	(): string;
  }
-@@ -68,9 +65,6 @@ gettingStartedContentRegistry.registerPr
+@@ -69,9 +66,6 @@ gettingStartedContentRegistry.registerPr
  // Register empty media for accessibility walkthrough
  gettingStartedContentRegistry.registerProvider('vs/workbench/contrib/welcomeGettingStarted/common/media/empty', () => '');
  
@@ -136,7 +130,7 @@ Index: code-editor-src/src/vs/workbench/contrib/welcomeGettingStarted/common/get
  export type BuiltinGettingStartedStep = {
  	id: string;
  	title: string;
-@@ -110,511 +104,6 @@ export type BuiltinGettingStartedStartEn
+@@ -111,500 +105,6 @@ export type BuiltinGettingStartedStartEn
  type GettingStartedWalkthroughContent = BuiltinGettingStartedCategory[];
  type GettingStartedStartEntryContent = BuiltinGettingStartedStartEntry[];
  
@@ -239,17 +233,6 @@ Index: code-editor-src/src/vs/workbench/contrib/welcomeGettingStarted/common/get
 -			command: 'command:workbench.action.remote.showWebStartEntryActions',
 -		}
 -	},
--	{
--		id: 'topLevelNewWorkspaceChat',
--		title: localize('gettingStarted.newWorkspaceChat.title', "Generate New Workspace..."),
--		description: localize('gettingStarted.newWorkspaceChat.description', "Chat to create a new workspace"),
--		icon: Codicon.chatSparkle,
--		when: '!isWeb && !chatSetupHidden && !chatSetupDisabledInWorkspace',
--		content: {
--			type: 'startEntry',
--			command: 'command:welcome.newWorkspaceChat',
--		}
--	},
 -];
 -
 -const Button = (title: string, href: string) => `[${title}](${href})`;
@@ -293,7 +276,7 @@ Index: code-editor-src/src/vs/workbench/contrib/welcomeGettingStarted/common/get
 -			type: 'steps',
 -			steps: [
 -				createCopilotSetupStep('CopilotSetupAnonymous', CopilotAnonymousButton, 'chatAnonymous && !chatSetupCompleted', true),
--				createCopilotSetupStep('CopilotSetupSignedOut', CopilotSignedOutButton, 'chatEntitlementSignedOut && !chatAnonymous', false),
+-				createCopilotSetupStep('CopilotSetupSignedOut', CopilotSignedOutButton, 'chatEntitlementSignedOut && !chatAnonymous && !github.copilot.hasByokModels', false),
 -				createCopilotSetupStep('CopilotSetupComplete', CopilotCompleteButton, 'chatSetupCompleted && !chatSetupDisabled && (chatAnonymous || chatPlanPro || chatPlanProPlus || chatPlanMax || chatPlanBusiness || chatPlanEnterprise || chatPlanFree)', false),
 -				createCopilotSetupStep('CopilotSetupSignedIn', CopilotSignedInButton, '!chatEntitlementSignedOut && (!chatSetupCompleted || chatSetupDisabled || chatPlanCanSignUp)', false),
 -				{

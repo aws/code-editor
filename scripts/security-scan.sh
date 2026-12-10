@@ -2,6 +2,28 @@
 
 set -e
 
+# Write a CycloneDX SBOM of the production dependencies of the current directory: from
+# pnpm-lock.yaml in pnpm workspaces, else from node_modules with cyclonedx-npm
+generate_sbom() {
+    local sbom_file="$1"
+    shift
+    if [ -f pnpm-lock.yaml ]; then
+        pnpm sbom --sbom-format cyclonedx --sbom-spec-version 1.5 --prod --lockfile-only --out "$sbom_file"
+    else
+        cyclonedx-npm --omit dev --output-reproducible --spec-version 1.5 "$@" -o "$sbom_file"
+    fi
+}
+
+# Version of the Node.js that the server bundles
+get_node_version() {
+    local src_dir="$1"
+    if [ -f "$src_dir/remote/.npmrc" ]; then
+        grep 'target=' "$src_dir/remote/.npmrc" | cut -d'"' -f2
+    else
+        jq -r '.nativeBuild.target' "$src_dir/remote/package.json"
+    fi
+}
+
 # Function to scan main application dependencies
 scan_main_dependencies() {
     local target="$1"
@@ -18,6 +40,13 @@ scan_main_dependencies() {
         "extensions::subdir_ignore_errors"
         "remote/web::subdir_ignore_errors"
     )
+    # In pnpm workspaces the root SBOM covers extensions and the remote SBOM covers remote/web
+    if [ -f "code-editor-src/pnpm-lock.yaml" ]; then
+        scan_configs=(
+            "code-editor-src::root"
+            "remote::subdir_ignore_errors"
+        )
+    fi
     local scan_results=()
     
     # Scan each directory
@@ -36,14 +65,14 @@ scan_main_dependencies() {
             check_dir="code-editor-src/$dir"
         fi
         
-        # Check if directory exists and has package-lock.json
+        # Check if directory exists and has package-lock.json or pnpm-lock.yaml
         if [ ! -d "$check_dir" ]; then
             echo "Error: Directory $check_dir does not exist."
             exit 1
         fi
         
-        if [ ! -f "$check_dir/package-lock.json" ]; then
-            echo "Error: No package-lock.json found in $check_dir."
+        if [ ! -f "$check_dir/package-lock.json" ] && [ ! -f "$check_dir/pnpm-lock.yaml" ]; then
+            echo "Error: No package-lock.json or pnpm-lock.yaml found in $check_dir."
             exit 1
         fi
         
@@ -60,7 +89,7 @@ scan_main_dependencies() {
             # First scan: cd into code-editor-src and run scan there
             echo "Scanning root directory: $dir"
             cd "$dir"
-            cyclonedx-npm --omit dev --output-reproducible --spec-version 1.5 -o "$sbom_file"
+            generate_sbom "$sbom_file"
             
         elif [ "$scan_type" = "subdir_ignore_errors" ]; then
             # Subdirectory scans with npm error handling: cd into directory and add --ignore-npm-errors flag
@@ -68,7 +97,7 @@ scan_main_dependencies() {
             # This behaviour is same for internal scanning.
             echo "Scanning subdirectory: $dir (ignoring npm errors)"
             cd "$check_dir"
-            cyclonedx-npm --omit dev --output-reproducible --spec-version 1.5 --ignore-npm-errors -o "$sbom_file"
+            generate_sbom "$sbom_file" --ignore-npm-errors
         fi
         
         echo "Invoking Inspector's ScanSbom API for $dir"
@@ -125,8 +154,7 @@ generate_additional_sboms() {
     # 3. Generate SBOM for Node.js linux-x64 binary
     echo "Generating SBOM for Node.js linux-x64 binary"
     
-    # Read Node.js version from .npmrc file
-    NODE_VERSION=$(grep 'target=' third-party-src/remote/.npmrc | cut -d'"' -f2)
+    NODE_VERSION=$(get_node_version third-party-src)
     
     node_x64_dir="nodejs-binaries/node-v$NODE_VERSION-linux-x64"
     echo "Found Node.js x64 binary at: $node_x64_dir"
@@ -209,10 +237,9 @@ download_nodejs_binaries() {
     mkdir -p nodejs-binaries
     cd nodejs-binaries
     
-    # Read Node.js version from .npmrc file
-    if [ -f "../third-party-src/remote/.npmrc" ]; then
-        NODE_VERSION=$(grep 'target=' ../third-party-src/remote/.npmrc | cut -d'"' -f2)
-        echo "Found Node.js version $NODE_VERSION in .npmrc"
+    NODE_VERSION=$(get_node_version ../third-party-src)
+    if [ -n "$NODE_VERSION" ] && [ "$NODE_VERSION" != "null" ]; then
+        echo "Found Node.js version $NODE_VERSION"
     else
         echo "ERROR: Unable to determine NODE_VERSION"
         exit 1

@@ -81,7 +81,7 @@ Index: code-editor-src/src/vs/workbench/api/common/extHost.api.impl.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/api/common/extHost.api.impl.ts
 +++ code-editor-src/src/vs/workbench/api/common/extHost.api.impl.ts
-@@ -793,6 +793,14 @@ export function createApiFactoryAndRegis
+@@ -827,6 +827,14 @@ export function createApiFactoryAndRegis
  
  		// namespace: window
  		const window: typeof vscode.window = {
@@ -100,7 +100,7 @@ Index: code-editor-src/src/vs/workbench/api/common/extHost.protocol.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/api/common/extHost.protocol.ts
 +++ code-editor-src/src/vs/workbench/api/common/extHost.protocol.ts
-@@ -2166,6 +2166,7 @@ export interface MainThreadWindowShape e
+@@ -2369,6 +2369,7 @@ export interface MainThreadWindowShape e
  	$getInitialState(): Promise<{ isFocused: boolean; isActive: boolean }>;
  	$openUri(uri: UriComponents, uriString: string | undefined, options: IOpenUriOptions): Promise<boolean>;
  	$asExternalUri(uri: UriComponents, options: IOpenUriOptions): Promise<UriComponents>;
@@ -108,14 +108,14 @@ Index: code-editor-src/src/vs/workbench/api/common/extHost.protocol.ts
  }
  
  export enum CandidatePortSource {
-@@ -3192,6 +3193,7 @@ export interface ExtHostWindowShape {
+@@ -3534,6 +3535,7 @@ export interface ExtHostWindowShape {
  	$onDidChangeWindowFocus(value: boolean): void;
  	$onDidChangeWindowActive(value: boolean): void;
  	$onDidChangeActiveNativeWindowHandle(handle: string | undefined): void;
 +	$receiveMessage(message: any): void;
  }
  
- export type PowerSystemIdleState = 'active' | 'idle' | 'locked' | 'unknown';
+ /** Internal GitHub module error category; cancellation is reported separately. */
 Index: code-editor-src/src/vs/workbench/api/common/extHostWindow.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/api/common/extHostWindow.ts
@@ -159,7 +159,7 @@ Index: code-editor-src/src/vs/workbench/services/extensions/common/extensionsPro
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/services/extensions/common/extensionsProposedApi.ts
 +++ code-editor-src/src/vs/workbench/services/extensions/common/extensionsProposedApi.ts
-@@ -44,7 +44,7 @@ export class ExtensionsProposedApi {
+@@ -45,7 +45,7 @@ export class ExtensionsProposedApi {
  			for (const [k, value] of Object.entries(productService.extensionEnabledApiProposals)) {
  				const key = ExtensionIdentifier.toKey(k);
  				const proposalNames = value.filter(name => {
@@ -172,7 +172,7 @@ Index: code-editor-src/src/vscode-dts/vscode.d.ts
 ===================================================================
 --- code-editor-src.orig/src/vscode-dts/vscode.d.ts
 +++ code-editor-src/src/vscode-dts/vscode.d.ts
-@@ -11067,6 +11067,8 @@ declare module 'vscode' {
+@@ -11070,6 +11070,8 @@ declare module 'vscode' {
  	 * asking for user input.
  	 */
  	export namespace window {

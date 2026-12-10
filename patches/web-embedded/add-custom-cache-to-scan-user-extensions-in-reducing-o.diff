@@ -8,15 +8,15 @@ Index: code-editor-src/src/vs/workbench/services/extensionManagement/browser/web
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/services/extensionManagement/browser/webExtensionsScannerService.ts
 +++ code-editor-src/src/vs/workbench/services/extensionManagement/browser/webExtensionsScannerService.ts
-@@ -101,6 +101,7 @@ export class WebExtensionsScannerService
+@@ -100,6 +100,7 @@ export class WebExtensionsScannerService
+ 	private readonly systemExtensionsCacheResource: URI | undefined = undefined;
  	private readonly customBuiltinExtensionsCacheResource: URI | undefined = undefined;
  	private readonly resourcesAccessQueueMap = new ResourceMap<Queue<IWebExtension[]>>();
- 	private readonly extensionsEnabledWithApiProposalVersion: string[];
 +	private customBuiltinExtensionsCache: IScannedExtension[] | null = null;
  
  	constructor(
  		@IBrowserWorkbenchEnvironmentService private readonly environmentService: IBrowserWorkbenchEnvironmentService,
-@@ -472,7 +473,9 @@ export class WebExtensionsScannerService
+@@ -470,7 +471,9 @@ export class WebExtensionsScannerService
  		const extensions = new Map<string, IScannedExtension>();
  
  		// Custom builtin extensions defined through `additionalBuiltinExtensions` API

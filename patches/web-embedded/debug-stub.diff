@@ -15,7 +15,7 @@ Index: code-editor-src/src/vs/workbench/contrib/debug/browser/debug-stub.contrib
 ===================================================================
 --- /dev/null
 +++ code-editor-src/src/vs/workbench/contrib/debug/browser/debug-stub.contribution.ts
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,31 @@
 +/*---------------------------------------------------------------------------------------------
 + *  Copyright (c) Microsoft Corporation. All rights reserved.
 + *  Licensed under the MIT License. See License.txt in the project root for license information.
@@ -39,15 +39,19 @@ Index: code-editor-src/src/vs/workbench/contrib/debug/browser/debug-stub.contrib
 +registerSingleton(IDebugVisualizerService, DebugVisualizerService, InstantiationType.Delayed);
 +
 +Registry.as<IViewContainersRegistry>(ViewExtensions.ViewContainersRegistry).registerViewContainer({
-+	icon: icons.debugViewIcon,
++	id: VIEWLET_ID,
++	title: nls.localize2('run and debug', "Run and Debug"),
++	icon: icons.runViewIcon,
 +	ctorDescriptor: new SyncDescriptor(DebugViewPaneContainer),
 +	storageId: VIEWLET_ID,
 +	hideIfEmpty: true,
++	order: 3,
++}, ViewContainerLocation.Sidebar);
 Index: code-editor-src/src/vs/workbench/workbench.common.main.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/workbench.common.main.ts
 +++ code-editor-src/src/vs/workbench/workbench.common.main.ts
-@@ -270,7 +270,7 @@ import './contrib/scm/browser/quickDiff.
+@@ -304,7 +304,7 @@ import './contrib/scm/browser/quickDiff.
  import './contrib/scm/browser/scm.service.contribution.js';
  
  // Debug

@@ -14,10 +14,10 @@ Index: code-editor-src/src/vs/server/node/webClientServer.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/server/node/webClientServer.ts
 +++ code-editor-src/src/vs/server/node/webClientServer.ts
-@@ -358,14 +358,7 @@ export class WebClientServer {
- 		const productConfiguration: Partial<Mutable<IProductConfiguration>> = {
+@@ -423,14 +423,7 @@ export class WebClientServer {
  			rootEndpoint: base,
  			embedderIdentifier: 'server-distro',
+ 			voiceWsUrl: this._productService.voiceWsUrl,
 -			extensionsGallery: this._webExtensionResourceUrlTemplate && this._productService.extensionsGallery ? {
 -				...this._productService.extensionsGallery,
 -				resourceUrlTemplate: this._webExtensionResourceUrlTemplate.with({
@@ -29,12 +29,12 @@ Index: code-editor-src/src/vs/server/node/webClientServer.ts
 +			extensionsGallery: this._productService.extensionsGallery,
  		};
  
- 		const proposedApi = this._environmentService.args['enable-proposed-api'];
+ 		if (!this._environmentService.isBuilt) {
 Index: code-editor-src/src/vs/platform/extensionResourceLoader/common/extensionResourceLoader.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/platform/extensionResourceLoader/common/extensionResourceLoader.ts
 +++ code-editor-src/src/vs/platform/extensionResourceLoader/common/extensionResourceLoader.ts
-@@ -163,9 +163,9 @@ export abstract class AbstractExtensionR
+@@ -167,9 +167,9 @@ export abstract class AbstractExtensionR
  	}
  
  	protected _isWebExtensionResourceEndPoint(uri: URI): boolean {
@@ -51,7 +51,7 @@ Index: code-editor-src/src/vs/platform/extensionManagement/common/extensionGalle
 ===================================================================
 --- code-editor-src.orig/src/vs/platform/extensionManagement/common/extensionGalleryManifestService.ts
 +++ code-editor-src/src/vs/platform/extensionManagement/common/extensionGalleryManifestService.ts
-@@ -47,7 +47,7 @@ export class ExtensionGalleryManifestSer
+@@ -50,7 +50,7 @@ export class ExtensionGalleryManifestSer
  				type: ExtensionGalleryResourceType.ExtensionQueryService
  			},
  			{
@@ -64,9 +64,9 @@ Index: code-editor-src/src/vs/platform/product/common/product.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/platform/product/common/product.ts
 +++ code-editor-src/src/vs/platform/product/common/product.ts
-@@ -49,6 +49,14 @@ else if (globalThis._VSCODE_PRODUCT_JSON
- 			version: pkg.version
- 		});
+@@ -65,6 +65,14 @@ else if (globalThis._VSCODE_PRODUCT_JSON
+ 			Object.assign(product, { copilotVersions: { runtime: packageConfiguration.copilotRuntimeVersion, sdk } });
+ 		}
  	}
 +
 +	if (env['EXTENSIONS_GALLERY']) {
@@ -83,16 +83,16 @@ Index: code-editor-src/src/vs/workbench/contrib/extensions/browser/extensionsVie
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/contrib/extensions/browser/extensionsViewlet.ts
 +++ code-editor-src/src/vs/workbench/contrib/extensions/browser/extensionsViewlet.ts
-@@ -67,6 +67,8 @@ import { KeyCode } from '../../../../bas
- import { IExtensionGalleryManifest, IExtensionGalleryManifestService, ExtensionGalleryManifestStatus } from '../../../../platform/extensionManagement/common/extensionGalleryManifest.js';
- import { URI } from '../../../../base/common/uri.js';
- import { DEFAULT_ACCOUNT_SIGN_IN_COMMAND } from '../../../services/accounts/browser/defaultAccount.js';
+@@ -74,6 +74,8 @@ import { URI } from '../../../../base/co
+ import { CustomizationMarketplaceConfiguration } from '../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+ import { IChatEntitlementService } from '../../../services/chat/common/chatEntitlementService.js';
+ import { McpCommandIds } from '../../mcp/common/mcpCommandIds.js';
 +import { IProductService } from '../../../../platform/product/common/productService.js';
 +import { memoize } from '../../../../base/common/decorators.js';
  
  export const ExtensionsSortByContext = new RawContextKey<string>('extensionsSortByValue', '');
  export const SearchMarketplaceExtensionsContext = new RawContextKey<boolean>('searchMarketplaceExtensions', false);
-@@ -95,7 +97,6 @@ interface IExtensionsViewletState {
+@@ -102,7 +104,6 @@ interface IExtensionsViewletState {
  }
  
  export class ExtensionsViewletViewsContribution extends Disposable implements IWorkbenchContribution {
@@ -100,15 +100,15 @@ Index: code-editor-src/src/vs/workbench/contrib/extensions/browser/extensionsVie
  	private readonly container: ViewContainer;
  
  	constructor(
-@@ -567,6 +568,7 @@ export class ExtensionsViewPaneContainer
+@@ -579,6 +580,7 @@ export class ExtensionsViewPaneContainer
  		@IExtensionService extensionService: IExtensionService,
  		@IViewDescriptorService viewDescriptorService: IViewDescriptorService,
  		@IPreferencesService private readonly preferencesService: IPreferencesService,
 +		@IProductService private readonly productService: IProductService,
  		@ICommandService private readonly commandService: ICommandService,
  		@ILogService logService: ILogService,
- 	) {
-@@ -609,6 +611,15 @@ export class ExtensionsViewPaneContainer
+ 		@IOpenerService private readonly openerService: IOpenerService,
+@@ -629,6 +631,15 @@ export class ExtensionsViewPaneContainer
  			});
  	}
  
@@ -124,7 +124,7 @@ Index: code-editor-src/src/vs/workbench/contrib/extensions/browser/extensionsVie
  	get searchValue(): string | undefined {
  		return this.searchBox?.getValue();
  	}
-@@ -623,8 +634,7 @@ export class ExtensionsViewPaneContainer
+@@ -643,8 +654,7 @@ export class ExtensionsViewPaneContainer
  		hide(overlay);
  
  		this.header = append(this.root, $('.header'));

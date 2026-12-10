@@ -9,15 +9,15 @@ Index: code-editor-src/src/vs/workbench/contrib/remote/browser/remote.contributi
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/contrib/remote/browser/remote.contribution.ts
 +++ code-editor-src/src/vs/workbench/contrib/remote/browser/remote.contribution.ts
-@@ -9,7 +9,6 @@ import { ShowCandidateContribution } fro
+@@ -11,7 +11,6 @@ import { ShowCandidateContribution } fro
  import { LifecyclePhase } from '../../../services/lifecycle/common/lifecycle.js';
  import { TunnelFactoryContribution } from './tunnelFactory.js';
  import { RemoteAgentConnectionStatusListener, RemoteMarkers } from './remote.js';
 -import { RemoteStatusIndicator } from './remoteIndicator.js';
- import { AutomaticPortForwarding, ForwardedPortsView, PortRestore } from './remoteExplorer.js';
+ import { AutomaticPortForwarding, ForwardedPortsView, PortRestore, TOGGLE_VIEW_ACTION_ID } from './remoteExplorer.js';
  import { InitialRemoteConnectionHealthContribution } from './remoteConnectionHealth.js';
- 
-@@ -17,7 +16,6 @@ const workbenchContributionsRegistry = R
+ import { IViewsService } from '../../../services/views/common/viewsService.js';
+@@ -40,7 +39,6 @@ const workbenchContributionsRegistry = R
  registerWorkbenchContribution2(ShowCandidateContribution.ID, ShowCandidateContribution, WorkbenchPhase.BlockRestore);
  registerWorkbenchContribution2(TunnelFactoryContribution.ID, TunnelFactoryContribution, WorkbenchPhase.BlockRestore);
  workbenchContributionsRegistry.registerWorkbenchContribution(RemoteAgentConnectionStatusListener, LifecyclePhase.Eventually);

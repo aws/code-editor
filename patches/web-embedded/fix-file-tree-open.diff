@@ -8,11 +8,16 @@ Index: code-editor-src/src/vs/workbench/contrib/files/common/explorerModel.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/contrib/files/common/explorerModel.ts
 +++ code-editor-src/src/vs/workbench/contrib/files/common/explorerModel.ts
-@@ -93,9 +93,10 @@ export class ExplorerItem {
+@@ -93,6 +93,7 @@ export class ExplorerItem {
  
  	public nestedParent: ExplorerItem | undefined;
  	public nestedChildren: ExplorerItem[] | undefined;
 +	public resource: URI;
+ 
+ 	private _id: string | undefined;
+ 	private _idResource: URI | undefined;
+@@ -100,7 +101,7 @@ export class ExplorerItem {
+ 	private _idMarkedAsFiltered = false;
  
  	constructor(
 -		public resource: URI,
@@ -20,7 +25,7 @@ Index: code-editor-src/src/vs/workbench/contrib/files/common/explorerModel.ts
  		private readonly fileService: IFileService,
  		private readonly configService: IConfigurationService,
  		private readonly filesConfigService: IFilesConfigurationService,
-@@ -108,6 +109,7 @@ export class ExplorerItem {
+@@ -113,6 +114,7 @@ export class ExplorerItem {
  		private _mtime?: number,
  		private _unknown = false
  	) {

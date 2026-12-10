@@ -1,44 +1,40 @@
 Override undici to ^7.30.1.
-Regenerate: scripts/patches/apply-override.sh --patch common/finding-override-undici.diff --override direct:undici=^7.30.1 --override global:undici=^7.30.1 --override remote/package.json@global:undici=^7.30.1
 Remove when upstream Code-OSS updates undici to >= 7.30.1.
 
-@generated
-@generator: scripts/patches/apply-override.sh --patch common/finding-override-undici.diff --override 'direct:undici=^7.30.1' --override 'global:undici=^7.30.1' --override 'remote/package.json@global:undici=^7.30.1'
+Hand-maintained: pnpm overrides live in pnpm-workspace.yaml (apply-override.sh does not support pnpm yet).
 @override-package: undici@^7.30.1
 
 Index: code-editor-src/package.json
 ===================================================================
 --- code-editor-src.orig/package.json
 +++ code-editor-src/package.json
-@@ -134,7 +134,7 @@
-     "playwright-core": "1.59.1",
+@@ -164,7 +164,7 @@
      "ssh2": "^1.16.0",
-     "tas-client": "0.3.1",
--    "undici": "^7.24.0",
+     "tar": "^7.5.20",
+     "tas-client": "0.4.6",
+-    "undici": "^7.28.0",
 +    "undici": "^7.30.1",
      "vscode-oniguruma": "1.7.0",
      "vscode-regexpp": "^3.1.0",
-     "vscode-textmate": "^9.3.2",
-@@ -260,7 +260,8 @@
-     "chrome-remote-interface": {
-       "ws": "^7.5.11"
-     },
--    "@github/copilot": "^1.0.43"
-+    "@github/copilot": "^1.0.43",
-+    "undici": "^7.30.1"
-   },
-   "repository": {
-     "type": "git",
-Index: code-editor-src/remote/package.json
+     "vscode-textmate": "^9.4.0",
+Index: code-editor-src/pnpm-workspace.yaml
 ===================================================================
---- code-editor-src.orig/remote/package.json
-+++ code-editor-src/remote/package.json
-@@ -55,6 +55,7 @@
-     },
-     "uuid": "^14.0.0",
-     "ip-address": "^10.3.1",
--    "@github/copilot": "^1.0.43"
-+    "@github/copilot": "^1.0.43",
-+    "undici": "^7.30.1"
-   }
- }
+--- code-editor-src.orig/pnpm-workspace.yaml
++++ code-editor-src/pnpm-workspace.yaml
+@@ -143,6 +143,7 @@ overrides:
+   # pdf.js needs a native canvas only in Node.js; the PDF preview runs it in a webview
+   'pdfjs-dist>@napi-rs/canvas': '-'
+   uuid: ^14.0.0
++  undici: ^7.30.1
+ # @vscode/extension-telemetry requires @microsoft/applicationinsights-common without declaring it. Each
+ # version gets the one of its @microsoft/applicationinsights-web-basic, which the extensions bundle
+ # anyway, instead of the one that pnpm happens to hoist for the whole workspace.
+Index: code-editor-src/remote/pnpm-workspace.yaml
+===================================================================
+--- code-editor-src.orig/remote/pnpm-workspace.yaml
++++ code-editor-src/remote/pnpm-workspace.yaml
+@@ -42,3 +42,4 @@ allowBuilds:
+ overrides:
+   koffi: 3.2.1
+   yauzl: ^3.3.1
++  undici: ^7.30.1

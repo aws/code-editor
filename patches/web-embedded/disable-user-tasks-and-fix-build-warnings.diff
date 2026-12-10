@@ -10,7 +10,7 @@ Index: code-editor-src/src/vs/workbench/contrib/tasks/browser/task.contribution.
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/contrib/tasks/browser/task.contribution.ts
 +++ code-editor-src/src/vs/workbench/contrib/tasks/browser/task.contribution.ts
-@@ -48,16 +48,6 @@ import { ITerminalInstance, ITerminalSer
+@@ -49,16 +49,6 @@ import { ITerminalInstance, ITerminalSer
  const workbenchRegistry = Registry.as<IWorkbenchContributionsRegistry>(WorkbenchExtensions.Workbench);
  workbenchRegistry.registerWorkbenchContribution(RunAutomaticTasks, LifecyclePhase.Eventually);
  
@@ -27,7 +27,7 @@ Index: code-editor-src/src/vs/workbench/contrib/tasks/browser/task.contribution.
  export class TaskStatusBarContributions extends Disposable implements IWorkbenchContribution {
  	private _runningTasksStatusItem: IStatusbarEntryAccessor | undefined;
  	private _activeTasksCount: number = 0;
-@@ -238,146 +228,10 @@ MenuRegistry.appendMenuItem(MenuId.Menub
+@@ -239,146 +229,10 @@ MenuRegistry.appendMenuItem(MenuId.Menub
  });
  
  
@@ -174,7 +174,7 @@ Index: code-editor-src/src/vs/workbench/contrib/tasks/browser/task.contribution.
  	}
  }
  workbenchRegistry.registerWorkbenchContribution(UserTasksGlobalActionContribution, LifecyclePhase.Restored);
-@@ -385,12 +239,6 @@ workbenchRegistry.registerWorkbenchContr
+@@ -386,12 +240,6 @@ workbenchRegistry.registerWorkbenchContr
  // MenuRegistry.addCommand( { id: 'workbench.action.tasks.rebuild', title: nls.localize('RebuildAction.label', 'Run Rebuild Task'), category: tasksCategory });
  // MenuRegistry.addCommand( { id: 'workbench.action.tasks.clean', title: nls.localize('CleanAction.label', 'Run Clean Task'), category: tasksCategory });
  
@@ -187,7 +187,7 @@ Index: code-editor-src/src/vs/workbench/contrib/tasks/browser/task.contribution.
  
  // Tasks Output channel. Register it before using it in Task Service.
  const outputChannelRegistry = Registry.as<IOutputChannelRegistry>(OutputExt.OutputChannels);
-@@ -398,16 +246,7 @@ outputChannelRegistry.registerChannel({
+@@ -399,16 +247,7 @@ outputChannelRegistry.registerChannel({
  
  
  // Register Quick Access

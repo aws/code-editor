@@ -7,7 +7,7 @@ Index: code-editor-src/extensions/merge-conflict/package.json
 --- code-editor-src.orig/extensions/merge-conflict/package.json
 +++ code-editor-src/extensions/merge-conflict/package.json
 @@ -35,80 +35,6 @@
-     "watch-typecheck-web": "tsgo --project ./tsconfig.json --noEmit --watch"
+     "watch-typecheck-web": "node ../../node_modules/@typescript/native/lib/tsc.js --project ./tsconfig.json --noEmit --watch"
    },
    "contributes": {
 -    "commands": [
@@ -438,7 +438,7 @@ Index: code-editor-src/src/vs/workbench/contrib/mergeEditor/browser/mergeEditor.
  	AcceptAllCombination, ToggleBetweenInputs
  } from './commands/commands.js';
  import { MergeEditorCopyContentsToJSON, MergeEditorLoadContentsFromFolder, MergeEditorSaveContentsToFolder } from './commands/devCommands.js';
-@@ -86,7 +86,6 @@ registerAction2(AcceptAllInput2);
+@@ -88,7 +88,6 @@ registerAction2(AcceptAllInput2);
  registerAction2(ResetToBaseAndAutoMergeCommand);
  
  registerAction2(AcceptMerge);

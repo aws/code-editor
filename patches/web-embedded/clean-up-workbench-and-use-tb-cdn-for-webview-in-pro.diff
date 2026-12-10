@@ -9,7 +9,7 @@ Index: code-editor-src/src/vs/code/browser/workbench/workbench.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/code/browser/workbench/workbench.ts
 +++ code-editor-src/src/vs/code/browser/workbench/workbench.ts
-@@ -597,16 +597,32 @@ function readCookie(name: string): strin
+@@ -603,8 +603,13 @@ function readCookie(name: string): strin
  	return undefined;
  }
  
@@ -21,8 +21,11 @@ Index: code-editor-src/src/vs/code/browser/workbench/workbench.ts
 +	const functionName = urlSearch.get('function');
 +	const vsCodeCdn = urlSearch.get('vsCodeCdn') ?? mainWindow.location.origin;
 +	const isDevo = urlSearch.get('isDevo') === 'true';
- 	// Find config by checking for DOM
- 	// eslint-disable-next-line no-restricted-syntax
+ 	// This script running at all means the page scripts were not blocked or rewritten.
+ 	// eslint-disable-next-line eslint-js/no-restricted-syntax
+ 	mainWindow.document.getElementById('vscode-startup-fallback')?.remove();
+@@ -613,10 +618,21 @@ function readCookie(name: string): strin
+ 	// eslint-disable-next-line eslint-js/no-restricted-syntax
  	const configElement = mainWindow.document.getElementById('vscode-workbench-web-configuration');
  	const configElementAttribute = configElement ? configElement.getAttribute('data-settings') : undefined;
 +	let config: IWorkbenchConstructionOptions & { folderUri?: UriComponents; workspaceUri?: UriComponents; callbackRoute: string }
@@ -45,7 +48,7 @@ Index: code-editor-src/src/vs/code/browser/workbench/workbench.ts
  	const secretStorageKeyPath = readCookie('vscode-secret-key-path');
  	const secretStorageCrypto = secretStorageKeyPath && ServerKeyedAESCrypto.supported()
  		? new ServerKeyedAESCrypto(secretStorageKeyPath) : new TransparentCrypto();
-@@ -623,7 +639,6 @@ function readCookie(name: string): strin
+@@ -633,7 +649,6 @@ function readCookie(name: string): strin
  			: new LocalStorageSecretStorageProvider(secretStorageCrypto),
  	});
  	const totalLoadTime = Date.now() - start;

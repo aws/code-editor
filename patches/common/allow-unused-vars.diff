@@ -20,7 +20,7 @@ Index: code-editor-src/src/vs/workbench/contrib/remote/browser/tunnelView.ts
 ===================================================================
 --- code-editor-src.orig/src/vs/workbench/contrib/remote/browser/tunnelView.ts
 +++ code-editor-src/src/vs/workbench/contrib/remote/browser/tunnelView.ts
-@@ -761,7 +761,7 @@ export class TunnelPanel extends ViewPan
+@@ -703,7 +703,7 @@ export class TunnelPanel extends ViewPan
  	private protocolChangableContextKey: IContextKey<boolean>;
  	private isEditing: boolean = false;
  	// TODO: Should this be removed?
