@@ -1,20 +1,23 @@
-Override nested @github/copilot-sdk zod to ^4.6.6 in remote/package.json.
+Override zod to ^4.6.6 in remote/package.json: nested under @github/copilot-sdk and
+globally, so @vscode/sandbox-runtime (zod ^3.24.1) moves off zod 3 (GHSA-mrhx-c7xc-m3w5).
+sandbox-runtime only uses zod to validate its config; behavior is the same on zod 4.
 
 @generated
-@generator: scripts/patches/apply-override.sh --patch common/finding-override-zod.diff --override 'remote/package.json@nested:@github/copilot-sdk:zod=^4.6.6'
+@generator: scripts/patches/apply-override.sh --patch common/finding-override-zod.diff --override 'remote/package.json@nested:@github/copilot-sdk:zod=^4.6.6' --override 'remote/package.json@global:zod=^4.6.6'
 @override-package: zod@^4.6.6
 
 Index: code-editor-src/remote/package.json
 ===================================================================
 --- code-editor-src.orig/remote/package.json
 +++ code-editor-src/remote/package.json
-@@ -48,6 +48,9 @@
+@@ -48,6 +48,10 @@
      "yazl": "^2.4.3"
    },
    "overrides": {
 +    "@github/copilot-sdk": {
 +      "zod": "^4.6.6"
 +    },
++    "zod": "^4.6.6",
      "follow-redirects": "^1.16.1",
      "shell-quote": "^1.11.0",
      "node-gyp-build": "4.8.1",

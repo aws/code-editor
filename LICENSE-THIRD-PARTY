@@ -9214,7 +9214,7 @@ IN THE SOFTWARE.
 ******************************
 
 tar
-7.5.11 <https://github.com/isaacs/node-tar>
+7.5.24 <https://github.com/isaacs/node-tar>
 # Blue Oak Model License
 
 Version 1.0.0
@@ -10262,7 +10262,7 @@ SOFTWARE.
 ******************************
 
 zod
-4.6.7 <https://github.com/colinhacks/zod>
+4.3.6 <https://github.com/colinhacks/zod>
 MIT License
 
 Copyright (c) 2025 Colin McDonnell
