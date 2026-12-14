@@ -69,7 +69,8 @@ Index: code-editor-src/extensions/references-view/src/calls/index.ts
  import * as vscode from 'vscode';
 -import { SymbolsTree } from '../tree';
 -import { ContextKey } from '../utils';
- import { CallItem, CallsDirection, CallsTreeInput } from './model';
+-import { CallItem, CallsDirection, CallsTreeInput } from './model';
++import { CallItem } from './model';
  
 -export function register(tree: SymbolsTree, context: vscode.ExtensionContext): void {
 -
