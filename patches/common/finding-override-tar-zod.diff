@@ -1,0 +1,21 @@
+Override tar to ^8.1.4 and zod to ^4.6.6 in remote (shipped), globally:
+@vscode/sqlite3 (tar ^7.5.4) dedupes onto tar 8 (GHSA-25mm-r35j-6hgm and the other tar
+advisories, fixed only in tar >= 8.0.0), and @vscode/sandbox-runtime (zod ^3.24.1) moves off
+zod 3 (GHSA-mrhx-c7xc-m3w5); it only uses zod to validate its config. The root stays on tar 7
+(build-time).
+
+@generated
+@generator: scripts/patches/apply-override.sh --patch common/finding-override-tar-zod.diff --override 'remote/package.json@global:tar=^8.1.4' --override 'remote/package.json@global:zod=^4.6.6'
+@override-package: tar@^8.1.4
+@override-package: zod@^4.6.6
+
+Index: b/remote/pnpm-workspace.yaml
+===================================================================
+--- a/remote/pnpm-workspace.yaml
++++ b/remote/pnpm-workspace.yaml
+@@ -43,3 +43,5 @@ overrides:
+   koffi: 3.2.1
+   yauzl: ^3.3.1
+   undici: ^7.30.1
++  tar: ^8.1.4
++  zod: ^4.6.6
