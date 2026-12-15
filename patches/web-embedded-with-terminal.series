@@ -58,3 +58,7 @@ web-embedded/disable-accounts-and-profiles.diff
 web-embedded/disable-file-actions.diff
 common/finding-override-undici.diff
 common/finding-override-tar-zod.diff
+common/finding-override-scan-findings.diff
+common/build-tar-8.diff
+common/emmet-image-size-2.diff
+common/microsoft-authentication-msal-node-7.diff

@@ -1,0 +1,80 @@
+tar 8 drops the sync option and the stream API: extract with extractSync, and read the entries
+of an archive with entriesSync.
+
+Index: code-editor-src/build/lib/npmPackage.ts
+===================================================================
+--- code-editor-src.orig/build/lib/npmPackage.ts
++++ code-editor-src/build/lib/npmPackage.ts
+@@ -9,7 +9,7 @@ import * as fs from 'fs';
+ import * as os from 'os';
+ import * as path from 'path';
+ import { stripVTControlCharacters } from 'util';
+-import { extract } from 'tar';
++import { extractSync } from 'tar';
+ import { collectImporterPackages, parsePackageKey, readPnpmLockfile } from './pnpmLock.ts';
+ 
+ type NpmPackError = NodeJS.ErrnoException & Partial<SpawnSyncReturns<string | Buffer>>;
+@@ -53,7 +53,7 @@ export function ensureNpmPackage(package
+ 		verifyNpmIntegrity(tarballPath, lockPackage.integrity);
+ 
+ 		fs.mkdirSync(packageDir, { recursive: true });
+-		extract({ file: tarballPath, cwd: packageDir, strip: 1, sync: true });
++		extractSync({ file: tarballPath, cwd: packageDir, strip: 1 });
+ 		console.log(`[ensureNpmPackage] Materialized ${packageName}@${lockPackage.version} in ${packageDir}`);
+ 	} catch (err) {
+ 		fs.rmSync(packageDir, { recursive: true, force: true });
+@@ -79,7 +79,7 @@ export function materializeNpmPackageVer
+ 
+ 		fs.rmSync(targetDir, { recursive: true, force: true });
+ 		fs.mkdirSync(targetDir, { recursive: true });
+-		extract({ file: tarballPath, cwd: targetDir, strip: 1, sync: true });
++		extractSync({ file: tarballPath, cwd: targetDir, strip: 1 });
+ 		console.log(`[materializeNpmPackageVersion] Materialized ${packageName}@${version} in ${targetDir}`);
+ 	} catch (err) {
+ 		fs.rmSync(targetDir, { recursive: true, force: true });
+Index: code-editor-src/build/lib/util.ts
+===================================================================
+--- code-editor-src.orig/build/lib/util.ts
++++ code-editor-src/build/lib/util.ts
+@@ -437,31 +437,22 @@ export function untar(): Transform {
+ 			return;
+ 		}
+ 
+-		const self = this;
+-		const parser = new tar.Parser();
+-
+-		parser.on('entry', (entry: tar.ReadEntry) => {
+-			if (entry.type === 'File') {
+-				const chunks: Buffer[] = [];
+-				entry.on('data', (chunk: Buffer) => chunks.push(chunk));
+-				entry.on('end', () => {
+-					const file = new VinylFile({
++		try {
++			for (const entry of tar.entriesSync(f.contents)) {
++				if (entry.type === 'File') {
++					this.emit('data', new VinylFile({
+ 						path: entry.path,
+-						contents: Buffer.concat(chunks),
++						contents: Buffer.from(entry.bytes()),
+ 						stat: new VinylStat({
+ 							mode: entry.mode,
+ 							mtime: entry.mtime,
+ 							size: entry.size
+ 						})
+-					});
+-					self.emit('data', file);
+-				});
+-			} else {
+-				entry.resume();
++					}));
++				}
+ 			}
+-		});
+-
+-		parser.on('error', (err: Error) => self.emit('error', err));
+-		parser.end(f.contents);
++		} catch (err) {
++			this.emit('error', err);
++		}
+ 	}) as Transform;
+ }

@@ -1,0 +1,297 @@
+msal-node 7 drops the loopbackClient and responseMode options of acquireTokenInteractive. The
+protocol handler flow needs loopbackClient to receive the code through the URI handler, so remove
+it: a remote extension host signs in with the device code flow.
+
+Index: code-editor-src/extensions/microsoft-authentication/src/common/loopbackClientAndOpener.ts
+===================================================================
+--- code-editor-src.orig/extensions/microsoft-authentication/src/common/loopbackClientAndOpener.ts
++++ /dev/null
+@@ -1,50 +0,0 @@
+-/*---------------------------------------------------------------------------------------------
+- *  Copyright (c) Microsoft Corporation. All rights reserved.
+- *  Licensed under the MIT License. See License.txt in the project root for license information.
+- *--------------------------------------------------------------------------------------------*/
+-
+-import type { ILoopbackClient, AuthorizeResponse } from '@azure/msal-node';
+-import type { UriEventHandler } from '../UriEventHandler';
+-import { env, LogOutputChannel, Uri } from 'vscode';
+-import { toPromise } from './async';
+-
+-export interface ILoopbackClientAndOpener extends ILoopbackClient {
+-	openBrowser(url: string): Promise<void>;
+-}
+-
+-export class UriHandlerLoopbackClient implements ILoopbackClientAndOpener {
+-	constructor(
+-		private readonly _uriHandler: UriEventHandler,
+-		private readonly _redirectUri: string,
+-		private readonly _callbackUri: Uri,
+-		private readonly _logger: LogOutputChannel
+-	) { }
+-
+-	async listenForAuthCode(): Promise<AuthorizeResponse> {
+-		const url = await toPromise(this._uriHandler.event);
+-		this._logger.debug(`Received URL event. Authority: ${url.authority}`);
+-		const result = new URL(url.toString(true));
+-		return {
+-			code: result.searchParams.get('code') ?? undefined,
+-			state: result.searchParams.get('state') ?? undefined,
+-			error: result.searchParams.get('error') ?? undefined,
+-			error_description: result.searchParams.get('error_description') ?? undefined,
+-			error_uri: result.searchParams.get('error_uri') ?? undefined,
+-		};
+-	}
+-
+-	getRedirectUri(): string {
+-		// We always return the constant redirect URL because
+-		// it will handle redirecting back to the extension
+-		return this._redirectUri;
+-	}
+-
+-	closeServer(): void {
+-		// No-op
+-	}
+-
+-	async openBrowser(url: string): Promise<void> {
+-		const uri = Uri.parse(url + `&state=${encodeURI(this._callbackUri.toString(true))}`);
+-		await env.openExternal(uri);
+-	}
+-}
+Index: code-editor-src/extensions/microsoft-authentication/src/common/test/loopbackClientAndOpener.test.ts
+===================================================================
+--- code-editor-src.orig/extensions/microsoft-authentication/src/common/test/loopbackClientAndOpener.test.ts
++++ /dev/null
+@@ -1,82 +0,0 @@
+-/*---------------------------------------------------------------------------------------------
+- *  Copyright (c) Microsoft Corporation. All rights reserved.
+- *  Licensed under the MIT License. See License.txt in the project root for license information.
+- *--------------------------------------------------------------------------------------------*/
+-
+-import * as assert from 'assert';
+-import { env, Uri, window } from 'vscode';
+-import * as sinon from 'sinon';
+-import { UriHandlerLoopbackClient } from '../loopbackClientAndOpener';
+-import { UriEventHandler } from '../../UriEventHandler';
+-
+-suite('UriHandlerLoopbackClient', () => {
+-	const redirectUri = 'http://localhost';
+-	let uriHandler: UriEventHandler;
+-	let client: UriHandlerLoopbackClient;
+-	let envStub: sinon.SinonStubbedInstance<typeof env>;
+-	let callbackUri: Uri;
+-
+-	setup(async () => {
+-		callbackUri = await env.asExternalUri(Uri.parse(`${env.uriScheme}://vscode.microsoft-authentication`));
+-		envStub = sinon.stub(env);
+-		envStub.openExternal.resolves(true);
+-		envStub.asExternalUri.callThrough();
+-		uriHandler = new UriEventHandler();
+-		client = new UriHandlerLoopbackClient(uriHandler, redirectUri, callbackUri, window.createOutputChannel('test', { log: true }));
+-	});
+-
+-	teardown(() => {
+-		sinon.restore();
+-		uriHandler.dispose();
+-	});
+-
+-	suite('openBrowser', () => {
+-		test('should open browser with correct URL', async () => {
+-			const testUrl = 'http://example.com?foo=5';
+-
+-			await client.openBrowser(testUrl);
+-			assert.ok(envStub.openExternal.calledOnce);
+-
+-			const expectedUri = Uri.parse(testUrl + `&state=${encodeURI(callbackUri.toString(true))}`);
+-			const value = envStub.openExternal.getCalls()[0].args[0];
+-			assert.strictEqual(value.toString(true), expectedUri.toString(true));
+-		});
+-	});
+-
+-	suite('getRedirectUri', () => {
+-		test('should return the redirect URI', () => {
+-			const result = client.getRedirectUri();
+-			assert.strictEqual(result, redirectUri);
+-		});
+-	});
+-
+-	// Skipped for now until `listenForAuthCode` is refactored to not show quick pick
+-	suite('listenForAuthCode', () => {
+-		test('should return auth code from URL', async () => {
+-			const code = '1234';
+-			const state = '5678';
+-			const testUrl = Uri.parse(`http://example.com?code=${code}&state=${state}`);
+-			const promise = client.listenForAuthCode();
+-			uriHandler.handleUri(testUrl);
+-			const result = await promise;
+-
+-			assert.strictEqual(result.code, code);
+-			assert.strictEqual(result.state, state);
+-		});
+-
+-		test('should return auth error from URL', async () => {
+-			const error = 'access_denied';
+-			const errorDescription = 'reason';
+-			const errorUri = 'uri';
+-			const testUrl = Uri.parse(`http://example.com?error=${error}&error_description=${errorDescription}&error_uri=${errorUri}`);
+-
+-			const promise = client.listenForAuthCode();
+-			uriHandler.handleUri(testUrl);
+-			const result = await promise;
+-
+-			assert.strictEqual(result.error, 'access_denied');
+-			assert.strictEqual(result.error_description, 'reason');
+-			assert.strictEqual(result.error_uri, 'uri');
+-		});
+-	});
+-});
+Index: code-editor-src/extensions/microsoft-authentication/src/node/cachedPublicClientApplication.ts
+===================================================================
+--- code-editor-src.orig/extensions/microsoft-authentication/src/node/cachedPublicClientApplication.ts
++++ code-editor-src/extensions/microsoft-authentication/src/node/cachedPublicClientApplication.ts
+@@ -175,7 +175,7 @@ export class CachedPublicClientApplicati
+ 	}
+ 
+ 	async acquireTokenInteractive(request: InteractiveRequest): Promise<AuthenticationResult> {
+-		this._logger.debug(`[acquireTokenInteractive] [${this._clientId}] [${request.authority}] [${request.scopes?.join(' ')}] loopbackClientOverride: ${request.loopbackClient ? 'true' : 'false'}`);
++		this._logger.debug(`[acquireTokenInteractive] [${this._clientId}] [${request.authority}] [${request.scopes?.join(' ')}]`);
+ 		return await window.withProgress(
+ 			{
+ 				location: ProgressLocation.Notification,
+Index: code-editor-src/extensions/microsoft-authentication/src/node/flows.ts
+===================================================================
+--- code-editor-src.orig/extensions/microsoft-authentication/src/node/flows.ts
++++ code-editor-src/extensions/microsoft-authentication/src/node/flows.ts
+@@ -6,13 +6,10 @@
+ import { AuthenticationResult } from '@azure/msal-node';
+ import { Uri, LogOutputChannel, env } from 'vscode';
+ import { ICachedPublicClientApplication } from '../common/publicClientCache';
+-import { UriHandlerLoopbackClient } from '../common/loopbackClientAndOpener';
+ import { UriEventHandler } from '../UriEventHandler';
+ import { loopbackTemplate } from './loopbackTemplate';
+ import { Config } from '../common/config';
+ 
+-const DEFAULT_REDIRECT_URI = 'https://vscode.dev/redirect';
+-
+ export const enum ExtensionHost {
+ 	Remote,
+ 	Local
+@@ -75,40 +72,7 @@ class DefaultLoopbackFlow implements IMs
+ 			windowHandle,
+ 			claims,
+ 			resource,
+-			redirectUri,
+-			responseMode: 'form_post'
+-		});
+-	}
+-}
+-
+-class UrlHandlerFlow implements IMsalFlow {
+-	label = 'protocol handler';
+-	options: IMsalFlowOptions = {
+-		supportsRemoteExtensionHost: true,
+-		supportsUnsupportedClient: false,
+-		supportsBroker: false,
+-		supportsPortableMode: false
+-	};
+-
+-	async trigger({ cachedPca, authority, scopes, claims, resource, loginHint, windowHandle, logger, uriHandler, callbackUri }: IMsalFlowTriggerOptions): Promise<AuthenticationResult> {
+-		logger.info('Trying protocol handler flow...');
+-		const loopbackClient = new UriHandlerLoopbackClient(uriHandler, DEFAULT_REDIRECT_URI, callbackUri, logger);
+-		let redirectUri: string | undefined;
+-		if (cachedPca.isBrokerAvailable && process.platform === 'darwin') {
+-			redirectUri = Config.macOSBrokerRedirectUri;
+-		}
+-		return await cachedPca.acquireTokenInteractive({
+-			openBrowser: (url: string) => loopbackClient.openBrowser(url),
+-			scopes,
+-			authority,
+-			loopbackClient,
+-			loginHint,
+-			prompt: loginHint ? undefined : 'select_account',
+-			windowHandle,
+-			claims,
+-			resource,
+-			redirectUri,
+-			responseMode: 'form_post'
++			redirectUri
+ 		});
+ 	}
+ }
+@@ -134,7 +98,6 @@ class DeviceCodeFlow implements IMsalFlo
+ 
+ export const allFlows: IMsalFlow[] = [
+ 	new DefaultLoopbackFlow(),
+-	new UrlHandlerFlow(),
+ 	new DeviceCodeFlow()
+ ];
+ 
+Index: code-editor-src/extensions/microsoft-authentication/src/node/test/flows.test.ts
+===================================================================
+--- code-editor-src.orig/extensions/microsoft-authentication/src/node/test/flows.test.ts
++++ code-editor-src/extensions/microsoft-authentication/src/node/test/flows.test.ts
+@@ -19,10 +19,9 @@ suite('getMsalFlows', () => {
+ 			isPortableMode: false
+ 		};
+ 		const flows = getMsalFlows(query);
+-		assert.strictEqual(flows.length, 3);
++		assert.strictEqual(flows.length, 2);
+ 		assert.strictEqual(flows[0].label, 'default');
+-		assert.strictEqual(flows[1].label, 'protocol handler');
+-		assert.strictEqual(flows[2].label, 'device code');
++		assert.strictEqual(flows[1].label, 'device code');
+ 	});
+ 
+ 	test('should return only default flow for local extension host with supported client and broker', () => {
+@@ -37,7 +36,7 @@ suite('getMsalFlows', () => {
+ 		assert.strictEqual(flows[0].label, 'default');
+ 	});
+ 
+-	test('should return protocol handler and device code flows for remote extension host with supported client and no broker', () => {
++	test('should return only device code flow for remote extension host with supported client and no broker', () => {
+ 		const query: IMsalFlowQuery = {
+ 			extensionHost: ExtensionHost.Remote,
+ 			supportedClient: true,
+@@ -45,9 +44,8 @@ suite('getMsalFlows', () => {
+ 			isPortableMode: false
+ 		};
+ 		const flows = getMsalFlows(query);
+-		assert.strictEqual(flows.length, 2);
+-		assert.strictEqual(flows[0].label, 'protocol handler');
+-		assert.strictEqual(flows[1].label, 'device code');
++		assert.strictEqual(flows.length, 1);
++		assert.strictEqual(flows[0].label, 'device code');
+ 	});
+ 
+ 	test('should return only default and device code flows for local extension host with unsupported client and no broker', () => {
+@@ -87,7 +85,7 @@ suite('getMsalFlows', () => {
+ 		assert.strictEqual(flows[0].label, 'default');
+ 	});
+ 
+-	test('should exclude protocol handler flow in portable mode', () => {
++	test('should return default and device code flows in portable mode', () => {
+ 		const query: IMsalFlowQuery = {
+ 			extensionHost: ExtensionHost.Local,
+ 			supportedClient: true,
+@@ -199,22 +197,6 @@ suite('MSAL flow trigger', () => {
+ 		});
+ 
+ 		assert.strictEqual(cachedPca.interactiveRequests[0]?.resource, RESOURCE);
+-		assert.strictEqual(cachedPca.interactiveRequests[0]?.responseMode, 'form_post');
+-	});
+-
+-	test('protocol handler flow forwards resource to acquireTokenInteractive', async () => {
+-		await flowFor('protocol handler').trigger({
+-			cachedPca,
+-			authority: 'https://login.microsoftonline.com/common',
+-			scopes: ['scope'],
+-			callbackUri,
+-			uriHandler,
+-			logger,
+-			resource: RESOURCE
+-		});
+-
+-		assert.strictEqual(cachedPca.interactiveRequests[0]?.resource, RESOURCE);
+-		assert.strictEqual(cachedPca.interactiveRequests[0]?.responseMode, 'form_post');
+ 	});
+ 
+ 	test('device code flow forwards resource to acquireTokenByDeviceCode', async () => {

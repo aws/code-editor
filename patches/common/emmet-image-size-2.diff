@@ -1,0 +1,39 @@
+image-size 2 only sizes buffers: read the local file and size its contents.
+
+Index: code-editor-src/extensions/emmet/src/imageSizeHelper.ts
+===================================================================
+--- code-editor-src.orig/extensions/emmet/src/imageSizeHelper.ts
++++ code-editor-src/extensions/emmet/src/imageSizeHelper.ts
+@@ -5,12 +5,14 @@
+ 
+ // Based on @sergeche's work on the emmet plugin for atom
+ 
++import * as fs from 'fs';
+ import * as path from 'path';
+ import * as http from 'http';
+ import * as https from 'https';
+ import { URL } from 'url';
+ import { imageSize } from 'image-size';
+-import { ISizeCalculationResult } from 'image-size/dist/types/interface';
++
++type ISizeCalculationResult = ReturnType<typeof imageSize>;
+ 
+ const reUrl = /^https?:/;
+ export type ImageInfoWithScale = {
+@@ -46,13 +48,9 @@ function getImageSizeFromFile(file: stri
+ 			}
+ 		}
+ 
+-		imageSize(file, (err: Error | null, size?: ISizeCalculationResult) => {
+-			if (err) {
+-				reject(err);
+-			} else {
+-				resolve(sizeForFileName(path.basename(file), size));
+-			}
+-		});
++		fs.promises.readFile(file)
++			.then(data => resolve(sizeForFileName(path.basename(file), imageSize(data))))
++			.catch(reject);
+ 	});
+ }
+ 
