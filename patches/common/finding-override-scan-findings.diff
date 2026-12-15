@@ -1,0 +1,80 @@
+Override the dependencies that the security scan flags to their fixed versions.
+
+Same major: cross-spawn, dompurify, follow-redirects, ip-address, markdown-it, ws 7 and 8, zod 4.
+zod 3 (@vscode/sandbox-runtime, root) moves to zod 4, as it does in remote.
+
+New major, with no fix in the old one:
+- tar 8 (root): the build moves to the tar 8 API (build-tar-8.diff). tar.x() and
+  tar.c() with a file keep their API.
+- image-size 2 (emmet): emmet reads the file and sizes the buffer (emmet-image-size-2.diff).
+- katex 0.18 (root, markdown-math, markdown-language-features, remote): prefixes its internal
+  CSS classes; the HTML and the CSS come from the same package.
+- css-what 8 (css-select 5, markdown-language-features): same parse() and enums.
+- minimatch 11 (vscode-languageclient): drops makeRe(), which the client calls only for
+  file operations and glob document selectors. The css, html and json clients use neither.
+- @azure/msal-node 7 (microsoft-authentication): drops the loopbackClient and responseMode
+  options. The protocol handler flow needs them, so it goes
+  (microsoft-authentication-msal-node-7.diff); the remote extension host signs in with the
+  device code flow.
+- glob 14, diff 8 and minimatch 11 for mocha (test/sanity), @octokit/request 8 and
+  @octokit/request-error 5 (.vscode/extensions/vscode-pr-pinger): not shipped.
+
+Hand-maintained: pnpm overrides live in pnpm-workspace.yaml.
+@override-package: cross-spawn@^7.1.1
+@override-package: css-what@^8.1.0
+@override-package: diff@^8.0.3
+@override-package: dompurify@^3.5.0
+@override-package: follow-redirects@^1.16.2
+@override-package: glob@^14.0.6
+@override-package: image-size@^2.0.3
+@override-package: ip-address@^10.7.4
+@override-package: katex@^0.18.2
+@override-package: markdown-it@^14.3.3
+@override-package: minimatch@^11.0.8
+@override-package: tar@^8.1.4
+@override-package: ws@^7.5.14
+@override-package: ws@^8.23.0
+@override-package: zod@^4.6.6
+@override-package: @octokit/request@^8.4.1
+@override-package: @octokit/request-error@^5.1.1
+@override-package: @azure/msal-node@^7.1.0
+
+Index: code-editor-src/pnpm-workspace.yaml
+===================================================================
+--- code-editor-src.orig/pnpm-workspace.yaml
++++ code-editor-src/pnpm-workspace.yaml
+@@ -151,6 +151,25 @@ overrides:
+   'pdfjs-dist>@napi-rs/canvas': '-'
+   uuid: ^14.0.0
+   undici: ^7.30.1
++  cross-spawn: ^7.1.1
++  css-what: ^8.1.0
++  'diff@^7': ^8.0.3
++  dompurify: ^3.5.0
++  follow-redirects: ^1.16.2
++  'glob@^10': ^14.0.6
++  image-size: ^2.0.3
++  ip-address: ^10.7.4
++  katex: ^0.18.2
++  markdown-it: ^14.3.3
++  'minimatch@^9': ^11.0.8
++  'minimatch@^10': ^11.0.8
++  tar: ^8.1.4
++  'ws@^7': ^7.5.14
++  'ws@^8': ^8.23.0
++  zod: ^4.6.6
++  '@octokit/request@^6': ^8.4.1
++  '@octokit/request-error@^3': ^5.1.1
++  '@azure/msal-node': ^7.1.0
+ # @vscode/extension-telemetry requires @microsoft/applicationinsights-common without declaring it. Each
+ # version gets the one of its @microsoft/applicationinsights-web-basic, which the extensions bundle
+ # anyway, instead of the one that pnpm happens to hoist for the whole workspace.
+Index: code-editor-src/remote/pnpm-workspace.yaml
+===================================================================
+--- code-editor-src.orig/remote/pnpm-workspace.yaml
++++ code-editor-src/remote/pnpm-workspace.yaml
+@@ -45,3 +45,4 @@ overrides:
+   undici: ^7.30.1
+   tar: ^8.1.4
+   zod: ^4.6.6
++  katex: ^0.18.2
