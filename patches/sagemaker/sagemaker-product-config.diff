@@ -21,11 +21,11 @@ Index: code-editor-src/product.json
  	"applicationName": "code",
  	"dataFolderName": ".vscode-editor",
  	"sharedDataFolderName": ".vscode-editor-shared",
-@@ -216,5 +216,6 @@
+@@ -217,5 +217,6 @@
  		"workbench.action.terminal.chat.",
  		"github.copilot.",
  		"workbench.action.edits."
 -	]
 +	],
-+	"sagemakerCodeEditorVersion": "__SAGEMAKER_VERSION__"
++	"sagemakerCodeEditorVersion": "1.11.0"
  }
