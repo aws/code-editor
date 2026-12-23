@@ -65,3 +65,4 @@ common/finding-override-scan-findings.diff
 common/build-tar-8.diff
 common/emmet-image-size-2.diff
 common/microsoft-authentication-msal-node-7.diff
+common/disable-terminal-osc52-read.diff
