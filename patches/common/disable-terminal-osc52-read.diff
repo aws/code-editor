@@ -1,0 +1,20 @@
+Disable OSC 52 clipboard read in the integrated terminal
+
+Replies to OSC 52 read queries with an empty string, so processes writing to
+the terminal cannot read clipboard contents. OSC 52 write is unchanged.
+
+Index: code-editor-src/src/vs/workbench/contrib/terminal/browser/xterm/xtermTerminal.ts
+===================================================================
+--- code-editor-src.orig/src/vs/workbench/contrib/terminal/browser/xterm/xtermTerminal.ts
++++ code-editor-src/src/vs/workbench/contrib/terminal/browser/xterm/xtermTerminal.ts
+@@ -345,8 +345,8 @@ export class XtermTerminal extends Dispo
+ 				return;
+ 			}
+ 			this._clipboardAddon = this._instantiationService.createInstance(ClipboardAddon, undefined, {
+-				async readText(type: string): Promise<string> {
+-					return _clipboardService.readText(type === 'p' ? 'selection' : 'clipboard');
++				async readText(): Promise<string> {
++					return '';
+ 				},
+ 				async writeText(type: string, text: string): Promise<void> {
+ 					return _clipboardService.writeText(text, type === 'p' ? 'selection' : 'clipboard');
